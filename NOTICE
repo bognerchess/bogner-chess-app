@@ -1,0 +1,305 @@
+Bogner Chess for iOS
+====================
+
+Copyright (C) 2026 the Bogner Chess authors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE. Files written for this app additionally refer to
+LICENSE-APP-STORE-PERMISSION.md, which is a DRAFT and grants nothing yet.
+
+Bogner Chess is not affiliated with or endorsed by Lichess. It uses free
+software that the Lichess project publishes, under the licences that project
+chose. The Lichess name appears only to say where imported games come from
+(the "Lichess" source of the games tab, which reads a player's public games
+through the Lichess API), as with Chess.com, and which account a player signs
+in with (the "Continue with Lichess" button, which uses Lichess's public OAuth
+login). The Lichess logo appears in one place, as the icon of that button, to
+refer to lichess.org; see "Lichess logo" below. It is used nowhere else.
+
+Bogner Chess is not affiliated with or endorsed by Google. The Google "G"
+appears in one place, on the "Continue with Google" button, as Google's
+branding guidelines for that button ask; see "Google logo" below.
+
+This file is the allow-list. An asset or an adapted source file that is not
+recorded here must not be in the repository or in the built app. The tables are
+empty on purpose where nothing has been added yet: the work package that adds
+the first row is named next to each table.
+
+
+Adapted source code
+-------------------
+
+Files adapted from other GPL projects. They keep the original copyright notice,
+start with "Adapted from <repo>/<path>@<commit sha>", stay under GPL-3.0 as
+published upstream, and do NOT carry the app-store permission.
+
+  File in this repository                      | Adapted from (repo/path@sha)                                                                                        | Copyright                      | Licence
+  ---------------------------------------------+---------------------------------------------------------------------------------------------------------------------+--------------------------------+--------
+  ios/ShareExtension/ShareViewController.swift | github.com/lichess-org/mobile ios/ShareExtension/ShareViewController.swift@f4543db42b8d5fb4d4fd533fa56218a4a34eb667 | the lichess-org/mobile authors | GPL-3.0
+
+The share extension is a separate executable inside the app bundle
+(Runner.app/PlugIns/ShareExtension.appex). Everything else in ios/ShareExtension
+(Info.plist, entitlements, privacy manifest) and the app's side of the hand-off
+(ios/Runner/SharedPgnInbox.swift, lib/core/links) was written for this app.
+
+Expected further sources: lichess-org/mobile (move list, evaluation chart).
+lib/core/chess wraps chessground through its public API and adapts none of its
+source.
+
+
+Vendored source code
+--------------------
+
+third_party/chessground/ is a trimmed copy of the chessground Flutter package,
+used as a path dependency. It is not a fork with its own history: the files
+are upstream's, unchanged except for the removals listed in
+third_party/chessground/BOGNER_CHANGES.md, and they stay under GPL-3.0 as
+published upstream. They do NOT carry the app-store permission.
+
+  Directory                | Upstream                                   | Version / commit                                  | Copyright                       | Licence
+  -------------------------+--------------------------------------------+---------------------------------------------------+---------------------------------+--------
+  third_party/chessground/ | github.com/lichess-org/flutter-chessground | 10.2.0 / 4b4f1d4734a453cfbe43a37cac95be09d8d1b0bc | the flutter-chessground authors | GPL-3.0
+
+dartchess (chess rules, FEN, SAN, PGN; GPL-3.0, github.com/lichess-org/dartchess)
+is an ordinary pub.dev dependency, version 0.13.1.
+
+multistockfish (GPL-3.0, github.com/lichess-org/dart-multistockfish), version
+0.6.1, bundles the Stockfish 19 chess engine (GPL-3.0, the Stockfish
+developers, github.com/official-stockfish/Stockfish) with its small NNUE
+network, plus Fairy-Stockfish (GPL-3.0), compiled into the app. It runs only
+on the analysis board.
+
+
+Piece artwork
+-------------
+
+Only the sets listed here may be bundled. The upstream chessground package
+declares about forty piece sets as Flutter assets, and Flutter cannot leave out
+a dependency's assets, so depending on it directly would ship all of them.
+Most are CC BY-NC-SA, "free for personal use" or of unknown origin, none of
+which is compatible with a GPL app on a store. That is why this app uses a
+vendored trimmed copy (above), and why the built bundle is checked against this
+table: the release check holds the first column as its allow-list of piece
+sets.
+
+  Set      | Author                      | Licence | Source                                                          | Added in
+  ---------+-----------------------------+---------+-----------------------------------------------------------------+---------
+  cburnett | Colin M. L. Burnett         | GPLv2+  | github.com/lichess-org/lila/tree/master/public/piece/cburnett   | WP-04
+           |                             |         | (originally en.wikipedia.org/wiki/User:Cburnett)                |
+  merida   | Armando Hernandez Marroquin | GPLv2+  | github.com/lichess-org/lila/tree/master/public/piece/merida     | WP-04
+  rhosgfx  | RhosGFX                     | CC0 1.0 | github.com/lichess-org/lila/tree/master/public/piece/rhosgfx    | WP-04
+           |                             |         | (originally rhosgfx.itch.io)                                    |
+
+The licences are those stated in lila's COPYING.md
+(github.com/lichess-org/lila/blob/master/COPYING.md), read on 2026-09-19. The
+files in this repository are the WebP renderings (1x to 4x) that
+flutter-chessground makes from lila's SVGs, taken from the commit named above.
+"GPLv2+" means version 2 or any later version, so these two sets are used here
+under GPL-3.0. CC0 asks for nothing; the credit is given anyway.
+
+Checked and compatible, but not bundled: chessnut (Apache-2.0), fantasy /
+spatial / celtic (MIT), mpchess (GPLv3+). Adding one means a row here, a line
+in that allow-list, a value in BoardPieceSet, and a re-run of
+third_party/sync_chessground.py.
+
+
+Lane emblems
+------------
+
+assets/lanes/ holds seventy emblems, ten tiers for each gamification lane
+(Strength, Vision, Knowledge, Precision, Wisdom, Battle, Discipline). They are our own
+work and carry the app-store permission like the rest of the app.
+
+  Files            | Author       | Licence             | How made                     | Added in
+  -----------------+--------------+---------------------+------------------------------+---------
+  assets/lanes/*.png | Bogner Chess | GPL-3.0-or-later    | generated with Recraft       | GAM-05
+                   |              | (+ s7 permission)   | (paid API plan)              |
+
+Recraft's paid terms assign the copyright of generated assets to the account
+holder, so these are ours to license; the free tier does not and must never be
+used for anything that ships. assets/lanes/PROVENANCE.md records the model and the
+prompts, so an eighth lane can be made to match.
+
+These are not piece artwork and must NOT be added to the allow-list of piece sets,
+which exists only to keep chessground's mixed-licence piece sets out of the
+bundle.
+
+Achievement badges
+------------------
+
+assets/achievements/ holds a hundred achievement badges, a rarity frame with a symbol in it.
+They are our own work and carry the app-store permission like the rest of the app.
+
+  Files                     | Author       | Licence             | How made                     | Added in
+  --------------------------+--------------+---------------------+------------------------------+---------
+  assets/achievements/*.png | Bogner Chess | GPL-3.0-or-later    | generated with Recraft       | GAM-13
+                            |              | (+ s7 permission)   | (paid API plan)              |
+
+assets/achievements/PROVENANCE.md records the model and the prompts. Like the lane
+emblems, they are not piece artwork and must NOT be added to the allow-list of piece sets.
+
+
+Profile avatars
+---------------
+
+assets/avatars/ holds the avatars a player can pick as their profile picture: chess pieces as
+characters. They are our own work and carry the app-store permission like the rest of the app.
+
+  Files                | Author       | Licence             | How made                     | Added in
+  ---------------------+--------------+---------------------+------------------------------+---------
+  assets/avatars/*.png | Bogner Chess | GPL-3.0-or-later    | generated with Recraft       | avatars
+                       |              | (+ s7 permission)   | (paid API plan)              |
+
+assets/avatars/PROVENANCE.md records the model and the prompts. Like the lane emblems, they are
+not piece artwork for the board and must NOT be added to the allow-list of piece sets.
+
+Board themes
+------------
+
+Board themes are colour schemes defined in code. No board images are bundled:
+the image boards in lila are AGPLv3+, which this app does not take on.
+
+
+Fonts
+-----
+
+  Font                                   | Licence  | Source                                         | Used for                         | Added in
+  ---------------------------------------+----------+------------------------------------------------+----------------------------------+---------
+  assets/fonts/Newsreader-Variable.ttf   | OFL-1.1  | github.com/google/fonts ofl/newsreader         | titles (as on bognerchess.com)   | 0.1.0+15
+  assets/fonts/JetBrainsMono-Variable.ttf| OFL-1.1  | github.com/google/fonts ofl/jetbrainsmono      | small labels, as on the website  | 0.1.0+15
+  CupertinoIcons.ttf (cupertino_icons)   | MIT      | pub.dev/packages/cupertino_icons 2.0.0         | iOS icons (tabs, rows, chevrons) | 0.1.0+15
+
+The licence texts ship next to the fonts (assets/fonts/*-OFL.txt).
+
+A bundled font, if one is added for golden tests or for the UI, must be under
+the SIL Open Font License or an equally permissive licence.
+
+
+Sound
+-----
+
+No sounds are shipped. If that changes, each file is recorded here with its
+licence, and none of them will be Lichess's, whose sound set is AGPLv3+ or of
+unspecified origin.
+
+
+Native libraries
+----------------
+
+Libraries that reach the app through Swift Package Manager, not through
+pub.dev, and whose licence asks for its text in copies. The iOS build fetches
+them; nothing of them is in this repository.
+
+  Library      | Source                            | Version | Copyright        | Licence | Brought in by  | Added in
+  -------------+-----------------------------------+---------+------------------+---------+----------------+---------
+  sentry-cocoa | github.com/getsentry/sentry-cocoa | 8.58.4  | (c) 2015 Sentry  | MIT     | sentry_flutter | WP-34
+  onnxruntime  | github.com/microsoft/onnxruntime  | 1.28.0  | (c) Microsoft Corporation | MIT | flutter_onnxruntime | bots
+
+sentry-cocoa is linked as the prebuilt framework that its Package.swift names
+(Sentry.xcframework from the 8.58.4 release on GitHub, pinned there by SHA-256
+checksum). It is free software: the corresponding source is the tag 8.58.4 of
+the repository above, and MIT is compatible with GPL-3.0. It runs only with the
+user's consent (www.bognerchess.com/en/app/privacy). AppAuth-iOS (Apache-2.0),
+the other native library, comes with the flutter_appauth package and is listed
+with the open-source licences in the app.
+
+
+Bots: network and opening book
+------------------------------
+
+  File in this repository      | What                                   | Source                                                        | Copyright                         | Licence
+  -----------------------------+----------------------------------------+---------------------------------------------------------------+-----------------------------------+---------
+  assets/maia/maia3-5m.onnx    | Maia 3 (5M), exported to ONNX          | huggingface.co/UofTCSSLab/Maia3-5M, code github.com/CSSLab/maia3 | the CSSLab authors, Univ. of Toronto | AGPL-3.0 (see below)
+  assets/openings/openings.tsv | named openings with their moves (ECO)  | github.com/lichess-org/chess-openings (a.tsv to e.tsv, joined) | the chess-openings contributors   | CC0 1.0
+
+The network plays the bots on the device. The ONNX file is made from the
+published checkpoint by tool/export_maia_onnx.py (a wrapper that
+feeds the bare board, and RMSNorm written in basic operations); the weights are
+unchanged. The maia3 repository is AGPL-3.0 and the model card names no other
+licence, so the weights are treated as AGPL-3.0. That is an exception to the
+rule above that this app takes on no AGPL material, decided by the copyright
+holder on 2026-10-28: AGPL-3.0 combines with this GPL-3.0 app (GPL-3.0 section
+13), the network runs only on the device, and its source is the repository
+above. It does NOT carry the app-store permission.
+
+
+Spoken moves: Vosk
+------------------
+
+Spoken moves are recognised in the app by Vosk, linked statically from
+ios/Vosk/vosk.xcframework, with the models below copied into the app bundle
+(VoskModels). Neither is in this repository (too large): tool/vosk/build_ios.sh
+builds the library from the pinned sources, tool/vosk/fetch_models.sh downloads
+the models and checks their SHA-256 sums. No audio leaves the device.
+
+  Component                      | What                                  | Source                                                  | Copyright                   | Licence
+  -------------------------------+---------------------------------------+---------------------------------------------------------+-----------------------------+-----------
+  Vosk API 0.3.50                | speech recognition library            | github.com/alphacep/vosk-api @ a7bf6a5                  | Alpha Cephei Inc            | Apache-2.0
+  Kaldi (branch vosk-android)    | speech recognition toolkit            | github.com/alphacep/kaldi @ 8b7fecf                     | the Kaldi authors           | Apache-2.0
+  OpenFST                        | finite-state transducers              | github.com/alphacep/openfst @ 18e94e6                   | Google and the OpenFst authors | Apache-2.0
+  vosk-model-small-de-0.15       | German model                          | alphacephei.com/vosk/models                             | Alpha Cephei Inc            | Apache-2.0
+  vosk-model-small-en-us-0.15    | English model                         | alphacephei.com/vosk/models                             | Alpha Cephei Inc            | Apache-2.0
+
+
+Brand
+-----
+
+The Bogner Chess logo (app icon in ios/Runner/Assets.xcassets/AppIcon.appiconset,
+launch image in ios/Runner/Assets.xcassets/LaunchImage.imageset, share card
+logo in assets/brand) is a trademark
+of Bogner Chess. It is not covered by the GPL or the app-store permission: a
+fork must replace it with its own artwork.
+
+  File in this repository                              | Source                                  | Copyright   | Licence
+  -----------------------------------------------------+-----------------------------------------+-------------+-----------------------
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png  | Bogner Chess logo (academy logo.svg)    | Bogner Chess | All rights reserved
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png| Bogner Chess logo (academy logo.svg)    | Bogner Chess | All rights reserved
+  assets/brand/**/logo_on_dark.png                     | Bogner Chess logo (academy logo.svg, website onDark colours) | Bogner Chess | All rights reserved
+
+
+Lichess logo
+------------
+
+The icon of the "Continue with Lichess" button is the Lichess logo. It is not
+free software and not covered by the GPL or the app-store permission. lila's
+COPYING.md (github.com/lichess-org/lila/blob/master/COPYING.md, read on
+2026-11-17) lists it under "Exceptions (non-free)" with the licence "Only use
+to refer to lichess.org". This app uses it only there, to say which account
+signs in. A fork that keeps the button may keep the logo under the same
+condition; any other use needs Lichess's permission.
+
+  File in this repository      | Source                                                                                              | Author    | Licence
+  -----------------------------+-----------------------------------------------------------------------------------------------------+-----------+--------------------------------
+  assets/lichess/**/logo.png   | github.com/lichess-org/lila public/logo/lichess-thick3.svg@2a4ceeb1f33282c10bfa415b6c067a01efbcb362 | sadsnake1 | Only use to refer to lichess.org
+
+
+Google logo
+-----------
+
+The icon of the "Continue with Google" button is the Google "G". It is a
+trademark of Google LLC, not free software and not covered by the GPL or the
+app-store permission. Google's branding guidelines for "Sign in with Google"
+(developers.google.com/identity/branding-guidelines, read on 2026-11-17) allow
+it on such a button, in its standard colours, at a size from Google's
+download package and on the button fills that page lists. The files are cut
+unchanged out of that package (assets/google/PROVENANCE.md). A fork that keeps
+the button may keep the logo under the same guidelines; any other use needs
+Google's permission.
+
+  File in this repository              | Source                                                                     | Owner      | Licence
+  -------------------------------------+----------------------------------------------------------------------------+------------+------------------------------------------------
+  assets/google/**/g_light.png         | developers.google.com/static/identity/images/signin-assets.zip, 2026-11-17 | Google LLC | Trademark; Sign in with Google branding guidelines
+  assets/google/**/g_dark.png          | the same                                                                   | Google LLC | the same
+
+
+Third-party packages
+--------------------
+
+Dart and Flutter packages and their exact versions are listed in pubspec.yaml
+and pubspec.lock. Their licence texts are shown in the app (Settings ->
+About and licences -> Open-source licences), which Flutter collects from the
+packages themselves. The artwork and the vendored source listed above are added
+to that list by lib/features/about/domain/additional_licenses.dart; a new row in
+this file needs a new entry there.

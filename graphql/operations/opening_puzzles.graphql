@@ -1,0 +1,39 @@
+query MyOpeningPuzzles(
+  $openings: [String!]!
+  $first: Int!
+  $color: OpeningColor
+) {
+  myOpeningPuzzles(openings: $openings, first: $first, color: $color) {
+    id
+    fen
+    movesUci
+    opening
+    tried
+  }
+}
+
+mutation SubmitPuzzleAttempt($input: SubmitPuzzleAttemptInput!) {
+  submitPuzzleAttempt(input: $input) {
+    chessPuzzleAttempt {
+      id
+      solved
+      tacticsScore {
+        strengthPoints
+        tacticsRating
+        streakFactor
+        streak
+        bestStreak
+      }
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}

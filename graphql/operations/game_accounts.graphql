@@ -1,0 +1,132 @@
+fragment GameAccountFields on GameAccount {
+  id
+  site
+  username
+  lastSyncedAt
+  historyBefore
+  analysisMode
+  analysisCount
+  analysisSince
+  analysisProgress {
+    availableGames
+    wantedGames
+    targetGames
+    analysedGames
+    runningGames
+    failedGames
+    freeGamesLimit
+  }
+}
+
+query MyGameAccounts {
+  myGameAccounts {
+    ...GameAccountFields
+  }
+}
+
+mutation AddGameAccount($input: AddGameAccountInput!) {
+  addGameAccount(input: $input) {
+    gameAccount {
+      ...GameAccountFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RemoveGameAccount($input: RemoveGameAccountInput!) {
+  removeGameAccount(input: $input) {
+    gameAccount {
+      id
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RequestGameAccountSync($input: RequestGameAccountSyncInput!) {
+  requestGameAccountSync(input: $input) {
+    gameAccount {
+      ...GameAccountFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation SetGameAccountAnalysis($input: SetGameAccountAnalysisInput!) {
+  setGameAccountAnalysis(input: $input) {
+    gameAccount {
+      ...GameAccountFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+# The Lichess account of a "Continue with Lichess" sign-in, added as a game
+# account. An empty payload for a user who did not sign in with Lichess.
+mutation AddGameAccountFromSignIn {
+  addGameAccountFromSignIn {
+    gameAccount {
+      ...GameAccountFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

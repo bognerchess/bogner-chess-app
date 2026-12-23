@@ -1,0 +1,894 @@
+fragment PlayerFields on Player {
+  playerRef
+  handle
+  displayName
+  isContact
+  contactStatus
+  blockedByMe
+  avatar
+  photoId
+  coachSlug
+}
+
+fragment PlayerProfileFields on Player {
+  ...PlayerFields
+  lanes {
+    lane
+    level
+    tier
+  }
+}
+
+query MyPlayerProfile {
+  myPlayerProfile {
+    ...PlayerFields
+  }
+}
+
+query PlayerByHandle($handle: String!) {
+  playerByHandle(handle: $handle) {
+    ...PlayerProfileFields
+  }
+}
+
+query MyContacts {
+  myContacts {
+    ...PlayerFields
+  }
+}
+
+mutation SetPlayerProfile($input: SetPlayerProfileInput!) {
+  setPlayerProfile(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on HandleTakenError {
+        message
+      }
+      ... on HandleInvalidError {
+        message
+        reason
+      }
+      ... on HandleChangeTooSoonError {
+        message
+        nextChangeAt
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation AddContact($input: AddContactInput!) {
+  addContact(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query MyContactRequests {
+  myContactRequests {
+    ...ContactRequestFields
+  }
+}
+
+fragment ContactRequestFields on MobileContactRequest {
+  id
+  direction
+  requestedAt
+  other {
+    ...PlayerFields
+  }
+}
+
+mutation RespondContactRequest($input: RespondContactRequestInput!) {
+  respondContactRequest(input: $input) {
+    mobileContactRequest {
+      ...ContactRequestFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RemoveContact($input: RemoveContactInput!) {
+  removeContact(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+fragment TeacherLinkFields on MobileTeacherLink {
+  id
+  role
+  other {
+    ...PlayerFields
+  }
+  status
+  shareProfile
+  sharePreps
+  requestedAt
+  respondedAt
+  endedAt
+  endedByMe
+}
+
+query MyTeacherLinks($includeClosed: Boolean! = false) {
+  myTeacherLinks(includeClosed: $includeClosed) {
+    ...TeacherLinkFields
+  }
+}
+
+mutation RequestTeacher($input: RequestTeacherInput!) {
+  requestTeacher(input: $input) {
+    mobileTeacherLink {
+      ...TeacherLinkFields
+    }
+    errors {
+      __typename
+      ... on TeacherRequestTooSoonError {
+        message
+        allowedAt
+      }
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RespondTeacherRequest($input: RespondTeacherRequestInput!) {
+  respondTeacherRequest(input: $input) {
+    mobileTeacherLink {
+      ...TeacherLinkFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation SetTeacherLinkSharing($input: SetTeacherLinkSharingInput!) {
+  setTeacherLinkSharing(input: $input) {
+    mobileTeacherLink {
+      ...TeacherLinkFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation EndTeacherLink($input: EndTeacherLinkInput!) {
+  endTeacherLink(input: $input) {
+    mobileTeacherLink {
+      ...TeacherLinkFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+# Unterricht phase 2 (TEACH-8): games shared one by one, and the teacher's
+# view of a student.
+
+query GameTeacherShares($id: ID!) {
+  myChessGameById(id: $id) {
+    id
+    sharedWithLinkIds
+  }
+}
+
+mutation ShareGameWithTeacher($input: ShareGameWithTeacherInput!) {
+  shareGameWithTeacher(input: $input) {
+    chessGame {
+      id
+      sharedWithLinkIds
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation UnshareGame($input: UnshareGameInput!) {
+  unshareGame(input: $input) {
+    chessGame {
+      id
+      sharedWithLinkIds
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query StudentOverview($linkId: ID!, $utcOffsetMinutes: Int, $language: String) {
+  studentOverview(
+    linkId: $linkId
+    utcOffsetMinutes: $utcOffsetMinutes
+    language: $language
+  ) {
+    link {
+      ...TeacherLinkFields
+    }
+    rewards {
+      streakDays
+      longestStreakDays
+      levels {
+        lane
+        label
+        level
+        points
+        exactPoints
+        thisLevelAt
+        nextLevelAt
+        tier
+      }
+    }
+    tacticsRating
+  }
+}
+
+query StudentGames($linkId: ID!, $search: String, $first: Int, $after: String) {
+  studentGames(linkId: $linkId, search: $search, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      ...GameFields
+    }
+  }
+}
+
+query StudentGame($linkId: ID!, $chessGameId: ID!) {
+  studentGame(linkId: $linkId, chessGameId: $chessGameId) {
+    ...GameFields
+  }
+}
+
+query StudentGameAnalysis($linkId: ID!, $chessGameId: ID!) {
+  studentGameAnalysis(linkId: $linkId, chessGameId: $chessGameId) {
+    id
+    chessGameId
+    schemaVersion
+    schemaMinor
+    createdAt
+    document
+  }
+}
+
+query StudentPreps($linkId: ID!) {
+  studentPreps(linkId: $linkId) {
+    ...GamePrepFields
+  }
+}
+
+query StudentPrep($linkId: ID!, $prepId: ID!) {
+  studentPrep(linkId: $linkId, prepId: $prepId) {
+    ...GamePrepFields
+    progress {
+      ...GamePrepPositionFields
+    }
+  }
+}
+
+# Unterricht phase 3 (TEACH-11, TEACH-12): the teacher's comments on a shared
+# game, and the thread about it.
+
+fragment GameAnnotationFields on MobileGameAnnotation {
+  id
+  chessGameId
+  linkId
+  teacher {
+    ...PlayerFields
+  }
+  pgn
+  nodes
+  version
+  publishedAt
+  updatedAt
+  seenAt
+}
+
+fragment GameMessageFields on MobileGameMessage {
+  id
+  chessGameId
+  linkId
+  author {
+    ...PlayerFields
+  }
+  mine
+  body
+  ply
+  createdAt
+}
+
+query StudentGameForAnnotation($linkId: ID!, $chessGameId: ID!) {
+  studentGame(linkId: $linkId, chessGameId: $chessGameId) {
+    ...GameFields
+    rawPgn
+    startingFen
+  }
+  studentGameAnnotation(linkId: $linkId, chessGameId: $chessGameId) {
+    ...GameAnnotationFields
+  }
+}
+
+query GameAnnotations($chessGameId: ID!) {
+  gameAnnotations(chessGameId: $chessGameId) {
+    ...GameAnnotationFields
+  }
+  myChessGameById(id: $chessGameId) {
+    id
+    playerColor
+    startingFen
+  }
+}
+
+mutation SaveGameAnnotation($input: SaveGameAnnotationInput!) {
+  saveGameAnnotation(input: $input) {
+    mobileGameAnnotation {
+      ...GameAnnotationFields
+    }
+    errors {
+      __typename
+      ... on PgnInvalidError {
+        message
+        moveNumber
+        san
+      }
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation PublishGameAnnotation($input: PublishGameAnnotationInput!) {
+  publishGameAnnotation(input: $input) {
+    mobileGameAnnotation {
+      ...GameAnnotationFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation DeleteGameAnnotation($input: DeleteGameAnnotationInput!) {
+  deleteGameAnnotation(input: $input) {
+    mobileGameAnnotation {
+      id
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query GameMessages($linkId: ID!, $chessGameId: ID!) {
+  gameMessages(linkId: $linkId, chessGameId: $chessGameId) {
+    ...GameMessageFields
+  }
+}
+
+mutation SendGameMessage($input: SendGameMessageInput!) {
+  sendGameMessage(input: $input) {
+    mobileGameMessage {
+      ...GameMessageFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query MySharedGames($linkId: ID!, $first: Int, $after: String) {
+  mySharedGames(linkId: $linkId, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      ...GameFields
+    }
+  }
+}
+
+query GameMessageThreads($linkId: ID) {
+  gameMessageThreads(linkId: $linkId) {
+    ...GameMessageThreadFields
+  }
+}
+
+mutation MarkGameMessagesRead($input: MarkGameMessagesReadInput!) {
+  markGameMessagesRead(input: $input) {
+    gameMessageThread {
+      ...GameMessageThreadFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+fragment GameMessageThreadFields on GameMessageThread {
+  linkId
+  chessGameId
+  messageCount
+  unreadCount
+  whiteName
+  blackName
+  latestMessage {
+    ...GameMessageFields
+  }
+}
+
+
+query MyBlockedPlayers {
+  myBlockedPlayers {
+    ...PlayerFields
+  }
+}
+
+mutation BlockPlayer($input: BlockPlayerInput!) {
+  blockPlayer(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation UnblockPlayer($input: UnblockPlayerInput!) {
+  unblockPlayer(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation ReportPlayer($input: ReportPlayerInput!) {
+  reportPlayer(input: $input) {
+    mobilePlayerReport {
+      id
+      reason
+      createdAt
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query PlayerPhoto($photoId: ID!) {
+  playerPhoto(photoId: $photoId) {
+    photoId
+    jpegBase64
+  }
+}
+
+mutation SetMyAvatar($input: SetMyAvatarInput!) {
+  setMyAvatar(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation SetMyPhoto($input: SetMyPhotoInput!) {
+  setMyPhoto(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+# Unterricht phase 5 (TEACH-17): the teacher's preps for a student.
+
+mutation SaveStudentPrep($input: SaveStudentPrepInput!) {
+  saveStudentPrep(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on PgnInvalidError {
+        message
+        moveNumber
+        san
+      }
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation ShareStudentPrep($input: ShareStudentPrepInput!) {
+  shareStudentPrep(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation DeleteStudentPrep($input: DeleteStudentPrepInput!) {
+  deleteStudentPrep(input: $input) {
+    mobileGamePrep {
+      id
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+# Coach to the front (TEACH-21): what teachers sent the user, and what is new.
+fragment CoachInboxItemFields on CoachInboxItem {
+  kind
+  annotationId
+  prepId
+  teacher {
+    ...PlayerFields
+  }
+  at
+  isNew
+  updated
+  chessGameId
+  whiteName
+  blackName
+  playerColor
+  commentCount
+  firstComment
+  firstCommentMove
+  prepTitle
+  opponentName
+  gameDate
+}
+
+fragment CoachInboxSummaryFields on CoachInboxSummary {
+  newCount
+  newComments
+  newPreps
+  totalCount
+}
+
+query CoachInbox($limit: Int!, $before: DateTime, $kind: TeachingItemKind) {
+  coachInbox(limit: $limit, before: $before, kind: $kind) {
+    items {
+      ...CoachInboxItemFields
+    }
+    nextBefore
+  }
+  coachInboxSummary {
+    ...CoachInboxSummaryFields
+  }
+}
+
+mutation MarkCoachItemSeen($input: MarkCoachItemSeenInput!) {
+  markCoachItemSeen(input: $input) {
+    coachInboxSummary {
+      ...CoachInboxSummaryFields
+    }
+    errors {
+      __typename
+      ... on Error {
+        message
+      }
+    }
+  }
+}
+
+query MyInvite {
+  myInvite {
+    code
+    canClaim
+    invitedBy {
+      ...PlayerFields
+    }
+  }
+}
+
+query PlayerByInviteCode($code: String!) {
+  playerByInviteCode(code: $code) {
+    ...PlayerFields
+  }
+}
+
+mutation ClaimInvite($input: ClaimInviteInput!) {
+  claimInvite(input: $input) {
+    player {
+      ...PlayerFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

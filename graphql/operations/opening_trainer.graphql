@@ -1,0 +1,178 @@
+query MyOpeningTrainer($color: OpeningColor!, $language: String) {
+  myOpeningTrainer(color: $color, language: $language) {
+    color
+    gamesCount
+    cards
+    newCards
+    due
+    nextDueAt
+    lines {
+      index
+      name
+      eco
+      share
+      family
+      sans
+      cards
+      learned
+      due
+      games
+      lastKept
+    }
+    families {
+      opening
+      lines
+      learnedLines
+      due
+      puzzleOpenings
+      effect {
+        ...TrainingEffectFields
+      }
+      progress {
+        opening
+        cards
+        learned
+        trainingStartedAt
+        gamesSince
+        followedInRow
+      }
+    }
+  }
+}
+
+fragment TrainingEffectFields on OpeningTrainingEffect {
+  start
+  beforeGames
+  beforeMistakes
+  sinceGames
+  sinceMistakes
+  learned
+  moves
+}
+
+fragment LineGameFields on OpeningLineGameView {
+  chessGameId
+  playedAt
+  opponentName
+  outcome
+  reached
+  kept
+  leftBy
+  playedSan
+}
+
+fragment TrainerCardFields on OpeningTrainerCard {
+  key
+  fen
+  moveUci
+  moveSan
+  own
+  box
+  dueAt
+  note
+  opening
+}
+
+query MyOpeningLine($color: OpeningColor!, $line: Int!, $language: String) {
+  myOpeningLine(color: $color, line: $line, language: $language) {
+    index
+    name
+    eco
+    share
+    family
+    games
+    nextLine
+    moves {
+      uci
+      san
+      card
+      note
+    }
+    cards {
+      ...TrainerCardFields
+    }
+    current {
+      ...LineGameFields
+    }
+    best {
+      ...LineGameFields
+    }
+    worst {
+      ...LineGameFields
+    }
+    effect {
+      ...TrainingEffectFields
+    }
+    chart {
+      ...LineGameFields
+    }
+  }
+}
+
+query MyOpeningLineGames(
+  $color: OpeningColor!
+  $line: Int!
+  $first: Int
+  $after: String
+) {
+  myOpeningLineGames(color: $color, line: $line, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      ...LineGameFields
+    }
+  }
+}
+
+query MyOpeningReview($color: OpeningColor!, $language: String, $first: Int!) {
+  myOpeningReview(color: $color, language: $language, first: $first) {
+    due
+    nextDueAt
+    items {
+      line
+      lineName
+      otherMoves
+      movesBefore {
+        uci
+        san
+      }
+      card {
+        ...TrainerCardFields
+      }
+    }
+  }
+}
+
+query MyOpeningTrainingStatus {
+  myOpeningTrainingStatus {
+    color
+    families
+    learnedFamilies
+    due
+    newCards
+  }
+}
+
+mutation RecordOpeningCard($input: RecordOpeningCardInput!) {
+  recordOpeningCard(input: $input) {
+    openingCardProgress {
+      id
+      positionKey
+      box
+      dueAt
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}

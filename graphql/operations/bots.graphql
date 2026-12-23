@@ -1,0 +1,56 @@
+fragment BotFields on MobileBot {
+  id
+  name
+  elo
+  playerColor
+  opening
+  openingLineOnly
+}
+
+query MyBots {
+  myBots {
+    ...BotFields
+  }
+}
+
+mutation SaveBot($input: SaveBotInput!) {
+  saveBot(input: $input) {
+    mobileBot {
+      ...BotFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RemoveBot($input: RemoveBotInput!) {
+  removeBot(input: $input) {
+    mobileBot {
+      id
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

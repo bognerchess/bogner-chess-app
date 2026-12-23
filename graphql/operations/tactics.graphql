@@ -1,0 +1,47 @@
+query MyTacticsPuzzles($themes: [String!], $minRating: Int, $maxRating: Int, $first: Int!) {
+  myTacticsPuzzles(themes: $themes, minRating: $minRating, maxRating: $maxRating, first: $first) {
+    id
+    fen
+    movesUci
+    rating
+    themes
+  }
+}
+
+query MyTacticsStanding {
+  myTacticsStanding {
+    rating
+    streak
+    bestStreak
+    timeSpentSeconds
+  }
+}
+
+query MySolvedTacticsPuzzles($first: Int!, $after: String) {
+  mySolvedTacticsPuzzles(first: $first, after: $after) {
+    nodes {
+      puzzleId
+      fen
+      movesUci
+      rating
+      themes
+      clean
+      solvedAt
+      timeSpentMs
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query TacticsChoices($puzzleId: ID!) {
+  tacticsChoices(puzzleId: $puzzleId) {
+    choices {
+      moveUci
+      right
+      replyUci
+    }
+  }
+}

@@ -1,0 +1,47 @@
+fragment CoachTrainingPlanFields on CoachTrainingPlan {
+  id
+  gamesAnalysed
+  headline
+  summary
+  focusJson
+  nextStep
+  created
+}
+
+query MyTrainingPlan($source: MistakeGameSource!, $account: String) {
+  myTrainingPlan(source: $source, account: $account) {
+    ...CoachTrainingPlanFields
+  }
+}
+
+mutation RequestTrainingPlan($input: RequestTrainingPlanInput!) {
+  requestTrainingPlan(input: $input) {
+    coachTrainingPlan {
+      ...CoachTrainingPlanFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on EmailNotVerifiedError {
+        message
+      }
+      ... on AiConsentRequiredError {
+        message
+        requiredVersion
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

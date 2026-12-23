@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   Copyright (C) 2026 the Bogner Chess authors
+   Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+
+   Texte aus Info.plist, auf Deutsch. */
+
+"NSPhotoLibraryAddUsageDescription" = "Damit du Bilder wie dein Stufen-Profil in deinen Fotos sichern kannst.";
+"NSMicrophoneUsageDescription" = "Damit du deine Züge ansagen kannst, statt sie auf dem Brett zu spielen.";
+"NSSpeechRecognitionUsageDescription" = "Damit deine angesagten Züge erkannt werden. Das geschieht auf deinem iPhone; es wird kein Ton verschickt.";
+"NSLocalNetworkUsageDescription" = "Damit Leute neben dir deinen Benutzernamen finden und dich als Kontakt hinzufügen können.";
+"NSCameraUsageDescription" = "Damit du ein Foto für dein Profilbild aufnehmen kannst.";
+"NSPhotoLibraryUsageDescription" = "Damit du ein Foto für dein Profilbild auswählen kannst.";

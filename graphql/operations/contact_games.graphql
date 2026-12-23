@@ -1,0 +1,275 @@
+# Play: daily games (phase 1) and live games with a server clock (phase 2)
+# between contacts. A game starts as a challenge
+# and keeps its id when it is accepted. The server referees: the app sends a
+# move in UCI and the ply it was made on, never a position.
+
+fragment ContactGameFields on MobileContactGame {
+  id
+  status
+  challengedByMe
+  opponent {
+    ...PlayerFields
+  }
+  colorChoice
+  myColor
+  daysPerMove
+  isLive
+  timeControl
+  liveClock {
+    initialMs
+    incrementMs
+    whiteRemainingMs
+    blackRemainingMs
+    clockAt
+    runningSide
+    firstMoveMsLeft
+  }
+  ply
+  movesUci
+  movesSan
+  fen
+  sideToMove
+  isMyTurn
+  deadlineAt
+  drawOffer
+  canOfferDraw
+  canAbort
+  result
+  myOutcome
+  endReason
+  endedByMe
+  myChessGameId
+  challengedAt
+  challengeExpiresAt
+  startedAt
+  lastMoveAt
+  endedAt
+}
+
+query MyContactGames($includeEnded: Boolean!) {
+  myContactGames(includeEnded: $includeEnded) {
+    ...ContactGameFields
+  }
+}
+
+query ContactGame($id: ID!) {
+  contactGame(id: $id) {
+    ...ContactGameFields
+  }
+}
+
+query ContactGameBadge {
+  contactGameBadge {
+    myTurn
+    incomingChallenges
+    total
+  }
+}
+
+mutation ChallengeContact($input: ChallengeContactInput!) {
+  challengeContact(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RespondChallenge($input: RespondChallengeInput!) {
+  respondChallenge(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation CancelChallenge($input: CancelChallengeInput!) {
+  cancelChallenge(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation MakeContactGameMove($input: MakeContactGameMoveInput!) {
+  makeContactGameMove(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on IllegalMoveError {
+        message
+        uci
+      }
+      ... on StalePlyError {
+        message
+        currentPly
+      }
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation OfferDraw($input: OfferDrawInput!) {
+  offerDraw(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RespondDrawOffer($input: RespondDrawOfferInput!) {
+  respondDrawOffer(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation ResignContactGame($input: ResignContactGameInput!) {
+  resignContactGame(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation AbortContactGame($input: AbortContactGameInput!) {
+  abortContactGame(input: $input) {
+    mobileContactGame {
+      ...ContactGameFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+# Phase 2: live games. Every change of one game, as the full game. Nothing
+# arrives on subscribe: load contactGame right after subscribing and after
+# every reconnect.
+subscription ContactGameUpdated($gameId: ID!) {
+  contactGameUpdated(gameId: $gameId) {
+    ...ContactGameFields
+  }
+}
+
+# The user's challenge events (daily and live), while the app is in the
+# foreground.
+subscription MyContactGameEvents {
+  myContactGameEvents {
+    kind
+    game {
+      ...ContactGameFields
+    }
+  }
+}

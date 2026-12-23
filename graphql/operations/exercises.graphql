@@ -1,0 +1,66 @@
+query MyExercises($source: MistakeGameSource!, $account: String, $pattern: String, $first: Int) {
+  myExercises(source: $source, account: $account, pattern: $pattern, first: $first) {
+    chessGameId
+    ply
+    moveNumber
+    color
+    pattern
+    severity
+    playedSan
+    bestSan
+    peersFound
+    startingFen
+    movesPgn
+    opponentName
+    playedDate
+    box
+    due
+  }
+}
+
+query CheckExerciseMove($chessGameId: ID!, $ply: Int!, $moveUci: String!) {
+  checkExerciseMove(chessGameId: $chessGameId, ply: $ply, moveUci: $moveUci) {
+    moveSan
+    accepted
+    classification
+    winPctLoss
+    bestSan
+    lineUci
+  }
+}
+
+query MyExerciseProgress($source: MistakeGameSource!, $account: String, $since: DateTime) {
+  myExerciseProgress(source: $source, account: $account, since: $since) {
+    total
+    new
+    due
+    mastered
+    practised
+    practisedSince
+    nextDueAt
+  }
+}
+
+mutation RecordExerciseResult($input: RecordExerciseResultInput!) {
+  recordExerciseResult(input: $input) {
+    exerciseProgress {
+      id
+      box
+      dueAt
+      lastReward {
+        lane
+        points
+      }
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}

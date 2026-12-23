@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   Copyright (C) 2026 the Bogner Chess authors
+   Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+
+   Texts of push notifications. The server sends keys (title-loc-key,
+   loc-key), iOS looks them up here, in the language of the app. */
+
+"PUSH_ANALYSIS_READY_TITLE" = "Ton analyse est prête";
+"PUSH_ANALYSIS_READY_BODY" = "Touche pour voir ce que le coach a trouvé.";
+"PUSH_TEACHER_REQUEST_TITLE" = "Demande de professeur";
+"PUSH_TEACHER_REQUEST_BODY" = "%@ aimerait t’avoir comme professeur.";
+"PUSH_TEACHER_ACCEPTED_TITLE" = "Demande acceptée";
+"PUSH_TEACHER_ACCEPTED_BODY" = "%@ est maintenant ton professeur.";
+"PUSH_GAME_SHARED_TITLE" = "Partie partagée";
+"PUSH_GAME_SHARED_BODY" = "%@ a partagé une partie avec toi.";
+"PUSH_GAME_ANNOTATED_TITLE" = "Nouveaux commentaires";
+"PUSH_GAME_ANNOTATED_BODY" = "%@ a commenté ta partie.";
+"PUSH_GAME_MESSAGE_TITLE" = "Nouveau message";
+"PUSH_GAME_MESSAGE_BODY" = "%@ t’a écrit.";
+"PUSH_CONTACT_REQUEST_TITLE" = "Demande de contact";
+"PUSH_CONTACT_REQUEST_BODY" = "%@ aimerait devenir ton contact.";
+"PUSH_CONTACT_ACCEPTED_TITLE" = "Contact accepté";
+"PUSH_CONTACT_ACCEPTED_BODY" = "%@ a accepté ta demande de contact.";
+"PUSH_INVITE_JOINED_TITLE" = "Nouveau contact";
+"PUSH_INVITE_JOINED_BODY" = "%@ a rejoint Bogner Chess et fait maintenant partie de tes contacts.";
+"PUSH_CONTACT_CHALLENGE_TITLE" = "Nouveau défi";
+"PUSH_CONTACT_CHALLENGE_BODY" = "%@ te défie pour une partie.";
+"PUSH_CONTACT_CHALLENGE_ACCEPTED_TITLE" = "Défi accepté";
+"PUSH_CONTACT_CHALLENGE_ACCEPTED_BODY" = "%@ a accepté ton défi.";
+"PUSH_CONTACT_GAME_MOVE_TITLE" = "À toi de jouer";
+"PUSH_CONTACT_GAME_MOVE_BODY" = "%@ a joué son coup.";
+"PUSH_CONTACT_GAME_ENDED_TITLE" = "Partie terminée";
+"PUSH_CONTACT_GAME_ENDED_BODY" = "Ta partie contre %@ est terminée.";
+"PUSH_CONTACT_DRAW_OFFER_TITLE" = "Proposition de nulle";
+"PUSH_CONTACT_DRAW_OFFER_BODY" = "%@ te propose la nulle.";
+"PUSH_CONTACT_LIVE_CHALLENGE_TITLE" = "Partie en direct";
+"PUSH_CONTACT_LIVE_CHALLENGE_BODY" = "%@ te défie pour une partie en direct.";
+"PUSH_PREP_SHARED_TITLE" = "Nouvelle préparation";
+"PUSH_PREP_SHARED_BODY" = "%@ a une préparation pour toi.";

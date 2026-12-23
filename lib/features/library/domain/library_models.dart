@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 the Bogner Chess authors
+// Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+
+import 'package:bogner_chess/core/api/games_api.dart';
+import 'package:bogner_chess/core/game/game_metadata.dart';
+import 'package:bogner_chess/core/storage/app_database.dart' show DraftState;
+import 'package:flutter/foundation.dart';
+
+/// What the badge of a library row says.
+enum LibraryStatus {
+  /// A draft the user is still entering.
+  draft,
+
+  /// A finished draft that waits for the submit queue (or is being sent).
+  waitingToUpload,
+
+  /// A draft the submit queue gave up on.
+  uploadFailed,
+
+  /// A pipeline stage is queued or running.
+  analysing,
+
+  /// There is something to read — evals, key moments, variations — but the
+  /// coach has not written yet. The badge says the same as [analysisReady]:
+  /// the user is not shown the difference. Kept apart because the tracker and
+  /// the game screen are.
+  engineReady,
+
+  analysisReady,
+  analysisFailed,
+  notAnalysed,
+}
+
+/// The status of a game on the server.
+///
+/// [workflow] is what this device knows about the staged pipeline: the
+/// tracker's live copy while it is watching, else what the cached row
+/// remembers. The coach's document wins over everything: it is the finished
+/// thing.
+LibraryStatus statusOfGame({
+  required bool hasAnalysis,
+  GameWorkflowSummary? workflow,
+  bool engineReviewed = false,
+}) {
+  // Work in flight wins over a stored result: a game being analysed again
+  // reads as "analysing".
+  if (workflow?.anyActive == true) {
+    return LibraryStatus.analysing;
+  }
+  if (hasAnalysis || workflow?.coachReady == true) {
+    return LibraryStatus.analysisReady;
+  }
+  // A step that stopped needs the user, even when the engine's own result is
+  // readable; the game screen's card makes the same choice.
+  if (workflow?.failedStage != null) {
+    return LibraryStatus.analysisFailed;
+  }
+  // The server's background analysis of an account stops at the engine.
+  if (workflow?.engineReady == true || engineReviewed) {
+    return LibraryStatus.engineReady;
+  }
+  return LibraryStatus.notAnalysed;
+}
+
+LibraryStatus statusOfDraft(DraftState state) => switch (state) {
+  DraftState.editing => LibraryStatus.draft,
+  DraftState.ready ||
+  DraftState.submitting ||
+  DraftState.submitted => LibraryStatus.waitingToUpload,
+  DraftState.failed => LibraryStatus.uploadFailed,
+};
+
+/// The search field and the date range of the library (AC-2).
+@immutable
+class LibraryFilter {
+  const LibraryFilter({
+    this.text = '',
+    this.from,
+    this.to,
+    this.botsOnly = false,
+  });
+
+  /// Part of a player's or an event's name.
+  final String text;
+
+  /// Inclusive. With either set, games without a date are left out.
+  final GameDate? from;
+  final GameDate? to;
+
+  /// Only games played against a bot in the app.
+  final bool botsOnly;
+
+  String get needle => text.trim().toLowerCase();
+  bool get hasText => needle.isNotEmpty;
+  bool get hasDates => from != null || to != null;
+  bool get isActive => hasText || hasDates || botsOnly;
+
+  LibraryFilter withText(String value) =>
+      LibraryFilter(text: value, from: from, to: to, botsOnly: botsOnly);
+
+  LibraryFilter withDates(GameDate? from, GameDate? to) =>
+      LibraryFilter(text: text, from: from, to: to, botsOnly: botsOnly);
+
+  LibraryFilter withBotsOnly(bool value) =>
+      LibraryFilter(text: text, from: from, to: to, botsOnly: value);
+
+  bool matchesBot({required bool isBot}) => !botsOnly || isBot;
+
+  /// The same rule the server applies to `search`: a case-insensitive
+  /// "contains" on the names and the event.
+  bool matchesText(Iterable<String?> fields) {
+    if (!hasText) {
+      return true;
+    }
+    final wanted = needle;
+    return fields.any((f) => f != null && f.toLowerCase().contains(wanted));
+  }
+
+  bool matchesDate(GameDate? date) {
+    if (!hasDates) {
+      return true;
+    }
+    if (date == null) {
+      return false;
+    }
+    return (from == null || date.compareTo(from!) >= 0) &&
+        (to == null || date.compareTo(to!) <= 0);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is LibraryFilter &&
+      other.needle == needle &&
+      other.from == from &&
+      other.to == to &&
+      other.botsOnly == botsOnly;
+
+  @override
+  int get hashCode => Object.hash(needle, from, to, botsOnly);
+}
+
+/// Whether [game] belongs to [scope]: the user's own games, or the games of
+/// one Chess.com or Lichess account (the name on the user's side).
+bool inScope(GameSummary game, GameScope scope) => scope.contains(
+  clientGameId: game.clientGameId,
+  playerName: game.playerColor == PlayerColor.white
+      ? game.whiteName
+      : game.blackName,
+);
+
+/// A row of the library: a game on the server or a draft on this device.
+@immutable
+sealed class LibraryRow {
+  const LibraryRow();
+
+  String? get whiteName;
+  String? get blackName;
+  GameResult get result;
+  GameDate? get playedDate;
+  String? get eventName;
+  LibraryStatus get status;
+
+  /// The user's mistakes and blunders once the engine has analysed the game;
+  /// null before, and for anything that is not a game on the server.
+  int? get mistakes => null;
+
+  /// Both players' accuracy once the engine has analysed the game; null
+  /// before, and for anything that is not a game on the server.
+  GameAccuracy? get accuracy => null;
+
+  /// Played against a bot in the app.
+  bool get isBot => false;
+}
+
+final class LibraryGameRow extends LibraryRow {
+  const LibraryGameRow(this.game, {this.workflow});
+
+  final GameSummary game;
+
+  /// Where the staged pipeline stands: the tracker's live copy while it is
+  /// watching this game, else what the cached row remembers.
+  final GameWorkflowSummary? workflow;
+
+  @override
+  String? get whiteName => game.whiteName;
+  @override
+  String? get blackName => game.blackName;
+  @override
+  GameResult get result => game.result;
+  @override
+  GameDate? get playedDate => game.playedDate;
+  @override
+  String? get eventName => game.eventName;
+  @override
+  LibraryStatus get status => statusOfGame(
+    hasAnalysis: game.hasAnalysis,
+    workflow: workflow ?? game.workflow,
+    engineReviewed: game.engineReview != null,
+  );
+
+  @override
+  int? get mistakes => game.engineReview?.total;
+
+  @override
+  GameAccuracy? get accuracy => game.accuracy;
+
+  @override
+  bool get isBot => game.isBotGame;
+}
+
+final class LibraryDraftRow extends LibraryRow {
+  const LibraryDraftRow({
+    required this.draftId,
+    required this.state,
+    required this.metadata,
+    required this.updatedAt,
+    this.isBot = false,
+  });
+
+  final String draftId;
+  final DraftState state;
+  final GameMetadata metadata;
+  final DateTime updatedAt;
+
+  /// Only a draft that nobody is sending right now may be deleted here.
+  bool get canDelete => state != DraftState.submitting;
+
+  @override
+  String? get whiteName => metadata.whiteName;
+  @override
+  String? get blackName => metadata.blackName;
+  @override
+  GameResult get result => metadata.result;
+  @override
+  GameDate? get playedDate => metadata.playedDate;
+  @override
+  String? get eventName => metadata.eventName;
+  @override
+  LibraryStatus get status => statusOfDraft(state);
+
+  @override
+  final bool isBot;
+}

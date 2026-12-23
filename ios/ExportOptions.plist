@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md. -->
+<!-- App Store export with manual signing in Sebastian Bogner's team (ios/Config/Release.xcconfig). -->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>teamID</key>
+	<string>V7UJK87GAV</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.bognerchess.app</key>
+		<string>Bogner Chess App Store</string>
+		<key>com.bognerchess.app.share</key>
+		<string>Bogner Chess Share App Store</string>
+	</dict>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>

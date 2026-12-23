@@ -1,0 +1,82 @@
+query MyMistakeSummary($source: MistakeGameSource!, $account: String, $pace: String) {
+  myMistakeSummary(source: $source, account: $account, pace: $pace) {
+    gamesAnalysed
+    mistakes
+    cleanGames
+    oneMistakeGames
+    fewMistakesGames
+    manyMistakesGames
+    streak
+    bestStreak
+    recentAverage
+    earlierAverage
+    paces
+    patterns {
+      pattern
+      count
+      blunders
+      winPctLost
+      peersFound
+      games
+    }
+    circumstances {
+      circumstance
+      count
+    }
+    recentGames {
+      chessGameId
+      playedDate
+      playedAt
+      timeControl
+      opponentName
+      mistakes
+      blunders
+    }
+  }
+}
+
+query MyMistakeExamples($source: MistakeGameSource!, $account: String, $pace: String, $pattern: String!, $first: Int, $after: String) {
+  myMistakeExamples(source: $source, account: $account, pace: $pace, pattern: $pattern, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      chessGameId
+      ply
+      moveNumber
+      color
+      san
+      bestSan
+      severity
+      winPctLoss
+      phase
+      circumstances
+      peersFound
+      opponentName
+      playedDate
+      playedAt
+      timeControl
+    }
+  }
+}
+
+query MyMistakeGames($source: MistakeGameSource!, $account: String, $pace: String, $first: Int, $after: String) {
+  myMistakeGames(source: $source, account: $account, pace: $pace, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      chessGameId
+      playedDate
+      playedAt
+      timeControl
+      opponentName
+      mistakes
+      blunders
+    }
+  }
+}

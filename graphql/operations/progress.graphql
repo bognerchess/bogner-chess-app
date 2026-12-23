@@ -1,0 +1,98 @@
+query MyPatternProgress($source: MistakeGameSource!, $account: String) {
+  myPatternProgress(source: $source, account: $account) {
+    recent {
+      games
+      mistakes
+    }
+    previous {
+      games
+      mistakes
+    }
+    allTime {
+      games
+      mistakes
+    }
+    patterns {
+      pattern
+      status
+      recentMistakes
+      exercises
+      practised
+      solvedFirstTry
+      trainingStartedAt
+      before {
+        games
+        mistakes
+      }
+      after {
+        games
+        mistakes
+      }
+    }
+  }
+}
+
+query MyRewards($utcOffsetMinutes: Int, $language: String) {
+  myRewards(utcOffsetMinutes: $utcOffsetMinutes, language: $language) {
+    streakDays
+    longestStreakDays
+    steps
+    rulesVersion
+    levels {
+      lane
+      label
+      level
+      points
+      exactPoints
+      thisLevelAt
+      nextLevelAt
+      tier
+    }
+    badges {
+      kind
+      track
+      subject
+      subjectLabel
+      label
+      hint
+      isNew
+      stage
+      target
+      progress
+      earnedAt
+    }
+    achievements {
+      id
+      category
+      rarity
+      hidden
+      track
+      name
+      description
+      target
+      progress
+      earnedAt
+      isNew
+    }
+  }
+}
+
+query MyDailyQuests($utcOffsetMinutes: Int, $language: String) {
+  myDailyQuests(utcOffsetMinutes: $utcOffsetMinutes, language: $language) {
+    date
+    allDone
+    rulesVersion
+    bonusPoints
+    bonusLanes
+    quests {
+      kind
+      size
+      subject
+      target
+      progress
+      done
+      goal
+      reason
+    }
+  }
+}

@@ -1,0 +1,58 @@
+query MyEndgames($source: MistakeGameSource!, $account: String) {
+  myEndgames(source: $source, account: $account) {
+    source
+    account
+    games
+    pending
+    topics {
+      topic
+      games
+      kept
+      winning
+      converted
+      level
+      held
+      losing
+      saved
+      gamesWithErrors
+      latestFen
+      latestColor
+    }
+  }
+}
+
+query MyEndgameGames(
+  $source: MistakeGameSource!
+  $account: String
+  $topic: String!
+  $first: Int
+  $after: String
+) {
+  myEndgameGames(
+    source: $source
+    account: $account
+    topic: $topic
+    first: $first
+    after: $after
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      chessGameId
+      playedDate
+      opponentName
+      result
+      color
+      entryPly
+      exitPly
+      entryFen
+      entryValue
+      exitValue
+      gradedBy
+      errorPlies
+    }
+  }
+}

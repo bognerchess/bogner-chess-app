@@ -1,0 +1,122 @@
+query MyMobileGames(
+  $search: String
+  $playedFrom: LocalDate
+  $playedTo: LocalDate
+  $scope: MobileGameScopeInput
+  $botGames: Boolean
+  $first: Int
+  $after: String
+) {
+  myMobileGames(
+    search: $search
+    playedFrom: $playedFrom
+    playedTo: $playedTo
+    scope: $scope
+    botGames: $botGames
+    first: $first
+    after: $after
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      ...GameFields
+    }
+  }
+}
+
+query GameById($id: ID!) {
+  myChessGameById(id: $id) {
+    ...GameFields
+    rawPgn
+    startingFen
+    site
+    round
+    opening {
+      name
+      eco
+      theoryPlies
+      leftTheoryBy
+    }
+  }
+}
+
+mutation ImportMobileGame($input: ImportMobileGameInput!) {
+  importMobileGame(input: $input) {
+    chessGame {
+      ...GameFields
+    }
+    errors {
+      __typename
+      ... on PgnInvalidError {
+        message
+        moveNumber
+        san
+      }
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation DeleteChessGame($input: DeleteChessGameInput!) {
+  deleteChessGame(input: $input) {
+    chessGame {
+      id
+    }
+    errors {
+      __typename
+      ... on TechnicalError {
+        message
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}
+
+query MyGamesInAnalysis {
+  myGamesInAnalysis {
+    id
+  }
+}
+
+mutation UpdateMobileGame($input: UpdateMobileGameInput!) {
+  updateMobileGame(input: $input) {
+    chessGame {
+      ...GameFields
+    }
+    errors {
+      __typename
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

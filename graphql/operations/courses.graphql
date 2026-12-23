@@ -1,0 +1,39 @@
+query MyCourses($language: String) {
+  myCourses(language: $language) {
+    slug
+    title
+    summary
+    free
+    level
+    lessonCount
+    completedLessons
+  }
+}
+
+query MyCourse($slug: String!) {
+  myCourse(slug: $slug) {
+    slug
+    free
+    document
+    completedLessons
+  }
+}
+
+mutation CompleteCourseLesson($input: CompleteCourseLessonInput!) {
+  completeCourseLesson(input: $input) {
+    courseLessonCompletion {
+      id
+      lessonKey
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}

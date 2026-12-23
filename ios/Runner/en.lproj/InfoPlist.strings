@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   Copyright (C) 2026 the Bogner Chess authors
+   Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+
+   Info.plist texts in English. */
+
+"NSPhotoLibraryAddUsageDescription" = "So you can save images such as your level profile to your photos.";
+"NSMicrophoneUsageDescription" = "So you can say your moves instead of playing them on the board.";
+"NSSpeechRecognitionUsageDescription" = "So your spoken moves are recognised. This happens on your iPhone; no audio is sent anywhere.";
+"NSLocalNetworkUsageDescription" = "So people next to you can find your username and add you as a contact.";
+"NSCameraUsageDescription" = "So you can take a photo for your profile picture.";
+"NSPhotoLibraryUsageDescription" = "So you can choose a photo for your profile picture.";

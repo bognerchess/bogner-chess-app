@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   Copyright (C) 2026 the Bogner Chess authors
+   Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+
+   Info.plist texts in French. */
+
+"NSPhotoLibraryAddUsageDescription" = "Pour que tu puisses enregistrer des images, comme ton profil de niveau, dans tes photos.";
+"NSMicrophoneUsageDescription" = "Pour que tu puisses dire tes coups au lieu de les jouer sur l’échiquier.";
+"NSSpeechRecognitionUsageDescription" = "Pour que tes coups dictés soient reconnus. Cela se passe sur ton iPhone ; aucun son n’est envoyé.";
+"NSLocalNetworkUsageDescription" = "Pour que les personnes près de toi puissent trouver ton nom d’utilisateur et t’ajouter comme contact.";
+"NSCameraUsageDescription" = "Pour que tu puisses prendre une photo pour ta photo de profil.";
+"NSPhotoLibraryUsageDescription" = "Pour que tu puisses choisir une photo pour ta photo de profil.";

@@ -1,0 +1,92 @@
+query CoachDirectory(
+  $language: String
+  $limit: Int!
+  $offset: Int
+  $teachingLanguage: String
+  $format: String
+  $level: String
+) {
+  coachDirectory(
+    language: $language
+    limit: $limit
+    offset: $offset
+    teachingLanguage: $teachingLanguage
+    format: $format
+    level: $level
+  ) {
+    items {
+      slug
+      name
+      title
+      headline
+      languages
+      formats
+      city
+      currentElo
+      coachingSince
+      portraitUrl
+      hasVideo
+    }
+    nextOffset
+  }
+}
+
+query CoachProfile($slug: String!, $language: String) {
+  coachProfile(slug: $slug, language: $language) {
+    slug
+    language
+    languages
+    name
+    title
+    trainerLicences {
+      code
+      issuer
+      year
+    }
+    fideId
+    federation
+    peakElo
+    peakEloYear
+    currentElo
+    coachingSince
+    formats
+    city
+    levels
+    ageGroups
+    specializations
+    portraitUrl
+    bannerUrl
+    welcomeVideo {
+      url
+      posterUrl
+      durationSeconds
+      captionsUrl
+    }
+    gallery {
+      url
+      caption
+    }
+    headline
+    about
+    approach
+    career {
+      from
+      to
+      role
+      org
+    }
+    achievements {
+      year
+      text
+    }
+    player {
+      ...PlayerFields
+    }
+    teacherLinkStatus
+    contact {
+      email
+      phone
+      website
+    }
+  }
+}

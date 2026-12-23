@@ -1,0 +1,43 @@
+query MyOpenings($source: MistakeGameSource!, $account: String) {
+  myOpenings(source: $source, account: $account) {
+    source
+    account
+    games
+    openings {
+      name
+      color
+      games
+      recentGames
+      wins
+      draws
+      losses
+      accuracy
+      theoryPlies
+      mistakes
+      ecoRange
+      leftTheoryFirst
+    }
+  }
+}
+
+query MyOpeningGames($source: MistakeGameSource!, $account: String, $family: String!, $color: String!, $first: Int, $after: String) {
+  myOpeningGames(source: $source, account: $account, family: $family, color: $color, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      chessGameId
+      openingName
+      eco
+      playedDate
+      opponentName
+      result
+      theoryPlies
+      leftTheoryColor
+      accuracy
+      mistakes
+    }
+  }
+}

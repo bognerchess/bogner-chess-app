@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 the Bogner Chess authors
+// Additional permission under GPL-3.0 section 7: see LICENSE-APP-STORE-PERMISSION.md.
+//
+// Used by the Release configuration and by Flutter's Profile configuration,
+// which has always shared Release.xcconfig in the Flutter template.
+
+#include "Shared.xcconfig"
+
+// Expanded into Runner/Runner.entitlements as the value of aps-environment.
+// A profile build is installed from a developer's machine with a development
+// profile, so it talks to the APNs sandbox like a debug build.
+APS_ENVIRONMENT = production
+APS_ENVIRONMENT[config=Profile] = development
+
+// App Store builds sign by hand with Sebastian Bogner's distribution certificate
+// and the two App Store profiles made for it (product-hub
+// docs/mobile-mvp/05-apple-account-sebastian.md). His team is an individual
+// one: Xcode on this Mac is not a member, so automatic signing cannot reach it.
+// The team id comes from Local.xcconfig. Profile builds keep automatic signing.
+CODE_SIGN_STYLE[config=Release] = Manual
+CODE_SIGN_IDENTITY[config=Release][sdk=iphoneos*] = Apple Distribution
+PROVISIONING_PROFILE_SPECIFIER[config=Release][sdk=iphoneos*] = $(BC_PROFILE_$(TARGET_NAME))
+BC_PROFILE_Runner = Bogner Chess App Store
+BC_PROFILE_ShareExtension = Bogner Chess Share App Store
+
+// Last, so that a developer's local values win over everything above.
+#include? "Local.xcconfig"

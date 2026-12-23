@@ -1,0 +1,10 @@
+{
+  "ENV_NAME": "prod",
+  "API_URL": "https://web.bognerchess.com/graphql",
+  "TENANT_SLUG": "htytedif",
+  "OIDC_ISSUER": "https://id.bognerchess.com/realms/bognerchess",
+  "OIDC_CLIENT_ID": "bognerchess-mobile",
+  "OIDC_REDIRECT": "com.bognerchess.mobile:/oauthredirect",
+  "SENTRY_DSN": "https://d3a348a5f3704394a290ae993bab5465@errors.bognerchess.com/1",
+  "AUTH_MODE": "real"
+}

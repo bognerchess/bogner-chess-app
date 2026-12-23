@@ -1,0 +1,17 @@
+query CoachUsage($chessGameId: ID!) {
+  coachUsage(chessGameId: $chessGameId) {
+    chatAnswers
+    analysis {
+      tokensIn
+      tokensOut
+      costUsd
+      modelId
+    }
+    chat {
+      tokensIn
+      tokensOut
+      costUsd
+      modelId
+    }
+  }
+}

@@ -1,0 +1,4650 @@
+# Mobile subset of the BognerChess Web API schema.
+# GENERATED from Stamy.Web.Api/schema.graphql by scripts/export-mobile-schema.sh. Do not edit.
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type Query {
+  "One analysis job of the caller; null when it does not exist or belongs to someone else."
+  analysisJob(id: ID!): AnalysisJob @cost(weight: "10")
+  "The caller's jobs that are still queued or running, oldest first."
+  myActiveAnalysisJobs: [AnalysisJob!]! @cost(weight: "10")
+  "The latest finished analysis of one of the caller's games; null when there is none. `maxSchemaVersion` is the highest document `schemaVersion` the client can render. It never hides a result: a newer document is still returned, and the client compares `schemaVersion` with its own maximum to show an \"update the app\" banner instead of rendering it."
+  gameAnalysis(gameId: ID!, maxSchemaVersion: Int! = 1): GameAnalysis
+    @cost(weight: "10")
+  "The caller's analysis quota: limits, usage and reset instants."
+  myAnalysisUsage: AnalysisUsage! @cost(weight: "10")
+  "All of the caller's bots, the most recently changed first. Bots belong to the person, not to a games scope."
+  myBots("Ignored: bots belong to the person." scope: MobileGameScopeInput): [MobileBot!]!
+    @cost(weight: "10")
+  "The caller's chat with the coach about one move of a game, oldest first."
+  coachChat(chessGameId: ID!, ply: Int!): [CoachChatMessage!]!
+    @cost(weight: "10")
+  "The caller's chats with the coach, one per move, the most recently active first (at most 200): about games of the scope (as in myMistakes; ALL by default)."
+  myCoachConversations(source: MistakeGameSource! = ALL, account: String): [CoachConversation!]!
+    @cost(weight: "10")
+  "Published coaches, in our order, `limit` per page (at most 50) from `offset`. Filters: a teaching language (de, en, fr), a format (online, inPerson), a level. Coaches who blocked the caller are left out."
+  coachDirectory(
+    language: String
+    limit: Int!
+    offset: Int
+    teachingLanguage: String
+    format: String
+    level: String
+  ): CoachDirectoryPage! @cost(weight: "10")
+  "A published coach's profile by slug; null when there is none (or it was taken out)."
+  coachProfile(slug: String!, language: String): CoachProfileView
+    @cost(weight: "10")
+  "The caller's comments and preps from teachers, newest first, `limit` per page (at most 50); `before` is the previous page's nextBefore; `kind` only comments or only preps."
+  coachInbox(limit: Int!, before: DateTime, kind: TeachingItemKind): CoachInboxPage!
+    @cost(weight: "10")
+  "How many comments and preps from teachers are new for the caller."
+  coachInboxSummary: CoachInboxSummary! @cost(weight: "10")
+  "Model tokens and estimated cost of the coach's work on one of the caller's games: the latest analysis and the chat. Null when the caller may not see usage, or the game is not theirs."
+  coachUsage(chessGameId: ID!): CoachUsage @cost(weight: "10")
+  "Remote configuration of the mobile app for the caller's account."
+  mobileConfig: MobileConfig! @cost(weight: "10")
+  "The caller's open games and challenges, daily and live (at most 30; a running live game has isLive), in the order of the Play overview: ACTIVE games where it is the caller's move (nearest deadline first), ACTIVE games where it is the other side's move (nearest deadline first), incoming challenges, outgoing challenges (newest first). With `includeEnded`, then up to 20 games and challenges that ended in the last 7 days, newest first (finished games stay in the library: myMobileGames)."
+  myContactGames(includeEnded: Boolean! = false): [MobileContactGame!]!
+    @cost(weight: "10")
+  "One game or challenge of the caller, daily or live, in any status; null when it is not theirs."
+  contactGame(id: ID!): MobileContactGame @cost(weight: "10")
+  "The Play badge: games where it is the caller's move plus incoming challenges. Counted in SQL."
+  contactGameBadge: ContactGameBadge! @cost(weight: "10")
+  "Every course, in list order, with the caller's progress. Texts in language (de, fr or en; French falls back to English where a course has none)."
+  myCourses(language: String): [CourseSummary!]! @cost(weight: "10")
+  "One course by slug; null when there is none. A locked course comes without its document."
+  myCourse(slug: String!): CourseView @cost(weight: "10")
+  "Today's three quests (easy, medium, stretch) with their progress. Made on the first request of the local day and the same for the rest of it; progress counts everything trained that day. `utcOffsetMinutes` (the device's offset from UTC) sets the day; `language` (de, fr or en, anything else is English) picks the words."
+  myDailyQuests(utcOffsetMinutes: Int, language: String): DailyQuestsOverview!
+    @cost(weight: "10")
+  "The endgame trainer: per topic in teaching order, the textbook positions to play out against the tablebase with the caller's spaced-repetition box, and the puzzle theme. Topics with neither drills nor puzzles are left out."
+  myEndgameDrills: EndgameTrainer! @cost(weight: "10")
+  "One move of an endgame play-out: the tablebase grades it and answers with the opponent's best reply. movesPlayed counts the student's moves before this one, for a DRAW goal. The `endgame_move` rate limit applies."
+  endgameMove(
+    fen: String!
+    moveUci: String!
+    goal: EndgameGoal!
+    movesPlayed: Int! = 0
+  ): EndgameMoveResult! @cost(weight: "10")
+  "Puzzles of one endgame topic (its Lichess theme, see myEndgameDrills): those never tried first, then those tried and not solved; the most popular first. Solved ones are left out; empty for a topic without a theme."
+  myEndgamePuzzles(topic: String!, first: Int! = 20): [EndgamePuzzle!]!
+    @cost(weight: "10")
+  "The endgames of the caller's analysed games in one scope (own games, a site, or one account on it): per endgame topic (rook mate, Lucena, rook endgame ...) how often it came up and whether the student kept, converted, held or saved it. Games analysed since the last call are computed first. Games against a bot are left out; a topic's games via myEndgameGames."
+  myEndgames(source: MistakeGameSource!, account: String): EndgameSourceSummary!
+    @cost(weight: "10")
+  "The scope's games that reached one endgame topic, the latest first, a page at a time."
+  myEndgameGames(
+    source: MistakeGameSource!
+    account: String
+    "Topic key, as in myEndgames."
+    topic: String!
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyEndgameGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "One engine stage run of the caller; null when it does not exist or belongs to someone else."
+  engineStageRun(id: ID!): EngineStageRun @cost(weight: "10")
+  "The current engine stage runs of one of the caller's games: the newest run of each stage that is stored or still working, newest first. A superseded run (one whose stage was run again) is left out, so this is what a UI shows for the game."
+  engineStageRunsForGame(chessGameId: ID!): [EngineStageRun!]!
+    @cost(weight: "10")
+  "The caller's games whose analysis the caller asked for and that is queued or running right now, whichever device asked; a client follows each with `gameAnalysisWorkflow`. The server's background analysis of an account's games is not listed (see `GameAccount.analysisProgress`)."
+  myGamesInAnalysis: [ChessGame!]! @cost(weight: "10")
+  "The analysis pipeline of one of the caller's games: the four stages in order, what each one is doing and which one can be started next, plus the one-state view (`state`, `progress`, `targetStage`, `targetReason`) a single-button client reads. This is the query an analysis screen polls; it deliberately does not carry the artifacts, which are fetched with `engineStageRun`."
+  gameAnalysisWorkflow(chessGameId: ID!): GameAnalysisWorkflow!
+    @cost(weight: "10")
+  "The caller's own mistakes and blunders of one scope (as in myMistakes) as positions to solve: those due again first, then new ones (the costliest first), then the rest; only one kind of mistake when pattern is set."
+  myExercises(
+    source: MistakeGameSource!
+    account: String
+    pattern: String
+    first: Int! = 20
+  ): [MistakeExercise!]! @cost(weight: "10")
+  "How far the caller is with the exercises of one scope (as in myMistakes)."
+  myExerciseProgress(
+    source: MistakeGameSource!
+    account: String
+    since: DateTime
+  ): ExerciseProgressSummary! @cost(weight: "10")
+  "Whether a move the student played in one of their exercises (the position before the mistake at ply) is as good as the engine's. Two engine searches, no model; the `exercise_move` rate limit applies. Null when the game has no such mistake."
+  checkExerciseMove(chessGameId: ID!, ply: Int!, moveUci: String!): ExerciseMoveCheck
+    @cost(weight: "10")
+  "The caller's Chess.com and Lichess accounts, by site and in the order they were added. The caller's own games are no account here: they always exist."
+  myGameAccounts: [GameAccount!]! @cost(weight: "10")
+  "The caller's own comments (draft or published) on a game the student of this link shares with them; null when there are none or the game is not shared with them; after the link ended read only."
+  studentGameAnnotation(linkId: ID!, chessGameId: ID!): MobileGameAnnotation
+    @cost(weight: "10")
+  "The published comments of the caller's teachers on one of the caller's games, newest first; also those of teachers whose lessons have ended, and on games no longer shared."
+  gameAnnotations(chessGameId: ID!): [MobileGameAnnotation!]!
+    @cost(weight: "10")
+  "The caller's message threads with at least one message, the newest first: on one link, or on all their links. A student sees the threads of their own games, a teacher those of games shared with them, also after the link ended (read only), unless the student blocked them."
+  gameMessageThreads(linkId: ID): [GameMessageThread!]! @cost(weight: "10")
+  "The thread about one shared game, oldest first (the latest 500). The student reads it always, the teacher while the game is shared with them, also after the link ended (read only); empty otherwise."
+  gameMessages(linkId: ID!, chessGameId: ID!): [MobileGameMessage!]!
+    @cost(weight: "10")
+  "The caller's preps: the next games first (by game date, then the most recently changed), archived ones only with `includeArchived`."
+  myGamePreps(includeArchived: Boolean! = false): [MobileGamePrep!]!
+    @cost(weight: "10")
+  "One of the caller's preps with its drill progress; null when unknown."
+  gamePrep(id: ID!): MobileGamePrep @cost(weight: "10")
+  "The caller's games, newest first (games without a date last). `scope` picks the caller's own games (`site` null) or the games of one Chess.com or Lichess account; without it, every game except those the server fetched from the sites itself. `search` is a case-insensitive \"contains\" on opponent, white player, black player and event name; `playedFrom` and `playedTo` are inclusive and leave out games without a date. `botGames`: null = all games of the scope, true = only games against a bot, false = only games that are not against a bot."
+  myMobileGames(
+    search: String
+    playedFrom: LocalDate
+    playedTo: LocalDate
+    scope: MobileGameScopeInput
+    botGames: Boolean
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyMobileGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 10
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The current version of a legal text: the highest published version, in `language` when that translation exists and in English otherwise. DRAFT placeholders are served as well and carry `isDraft = true`."
+  legalDocument(key: LegalDocumentKey!, language: String! = "en"): LegalDocument
+    @cost(weight: "10")
+  "Whether the caller still has to accept the current AI consent text."
+  myAiConsent: AiConsentStatus! @cost(weight: "10")
+  "The caller's consent state for any legal document key (e.g. analytics)."
+  myConsent(key: LegalDocumentKey!): ConsentStatus! @cost(weight: "10")
+  "The caller's mistakes in one scope (own games, a site, or one account on it; optionally one pace): counts, the clean-game streak, the trend, the kinds of mistake and the latest games."
+  myMistakeSummary(source: MistakeGameSource!, account: String, pace: String): MistakeSummary!
+    @cost(weight: "10")
+  "The scope's analysed games with their mistake counts, the latest first, a page at a time."
+  myMistakeGames(
+    source: MistakeGameSource!
+    account: String
+    pace: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyMistakeGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The scope's moves of one kind of mistake, the latest first, a page at a time."
+  myMistakeExamples(
+    source: MistakeGameSource!
+    account: String
+    pace: String
+    pattern: String!
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyMistakeExamplesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "Tactics from games of the given openings (names as in the opening trainer, one family): those never tried first, then those tried and not solved; the most popular first. Topped up from the openings' family when the openings themselves have too few. Solved puzzles are left out. With color, only puzzles that side solves."
+  myOpeningPuzzles(
+    openings: [String!]!
+    first: Int! = 20
+    "The side the student plays: only puzzles that side solves. Null for both."
+    color: OpeningColor
+  ): [OpeningPuzzle!]! @cost(weight: "10")
+  "The openings of the caller's analysed games in one scope (ALL, own games, a site or one account on it): per colour and opening family, how often, how well and how long in theory. Games against a bot are left out; the games themselves come from myOpeningGames."
+  myOpenings(source: MistakeGameSource!, account: String): OpeningSourceSummary!
+    @cost(weight: "10")
+  "The games of one opening family and colour in a scope, the latest first, a page at a time."
+  myOpeningGames(
+    source: MistakeGameSource!
+    account: String
+    family: String!
+    "white or black."
+    color: String!
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyOpeningGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The opening lines the caller learns with one colour, as the trainer's first page shows them: per line and opening family how many moves are learned and due and how the games went along them. Built from the caller's analysed games and the strong-player theory tree when there is none yet, and rebuilt in the background when those games change. Games against a bot are left out."
+  myOpeningTrainer(
+    color: OpeningColor!
+    "The language of the move notes (de, fr or en); others get English."
+    language: String
+  ): OpeningTrainerSummary! @cost(weight: "10")
+  "One line of the caller's repertoire, to learn it: its moves with the coach's notes, the caller's moves of it with their repetition state, and its record in the caller's games."
+  myOpeningLine(
+    color: OpeningColor!
+    "The line's index, as myOpeningTrainer lists it."
+    line: Int!
+    "The language of the move notes (de, fr or en); others get English."
+    language: String
+  ): OpeningLineDetail! @cost(weight: "10")
+  "The caller's games along one line, newest first, a page at a time."
+  myOpeningLineGames(
+    color: OpeningColor!
+    "The line's index, as myOpeningTrainer lists it."
+    line: Int!
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyOpeningLineGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The caller's due moves of one colour, the longest overdue first: each with the line through it, the moves before it and the caller's other moves in the same position."
+  myOpeningReview(
+    color: OpeningColor!
+    "The language of the move notes (de, fr or en); others get English."
+    language: String
+    "How many due moves at most (1 to 100)."
+    first: Int!
+  ): OpeningReview! @cost(weight: "10")
+  "The caller's opening training for the overview, White then Black: families learned, moves due and new. From the stored repertoires; one not built yet counts nothing."
+  myOpeningTrainingStatus: [OpeningTrainingStatus!]! @cost(weight: "10")
+  "The caller's chat with the coach about one move of an opening line, oldest first."
+  openingCoachChat(
+    color: OpeningColor!
+    "The line's moves in SAN up to and with the move, as sent to askOpeningCoach."
+    moves: [String!]!
+  ): [OpeningCoachMessage!]! @cost(weight: "10")
+  "How many games of one of the caller's opponents are imported; null for an unknown opponent."
+  myOpponentGames(opponentId: ID!): MobileOpponentGames @cost(weight: "10")
+  "The opening tree of one of the caller's opponents with one colour, from their imported games; null for an unknown opponent. At most 20 trees a minute and 200 an hour; over that the query fails with the message key web_api_errors.rate_limited."
+  opponentTree(
+    opponentId: ID!
+    "The opponent's side."
+    color: ChessGamePlayerColor!
+    "The last move counted, 1 to 30."
+    maxFullmove: Int! = 15
+  ): MobileOpponentTree @cost(weight: "10")
+  "The people the caller blocked, by display name. Someone who removed their profile is not listed."
+  myBlockedPlayers: [Player!]! @cost(weight: "10")
+  "Each mistake pattern of one scope (as in myMistakes): detected, in training, trained, fixed or relapsed, with the recent games against the ones before and the games before training against the ones since. Null when the scope has no analysed games."
+  myPatternProgress(source: MistakeGameSource!, account: String): PatternProgressDashboard
+    @cost(weight: "10")
+  "The caller's seven lane levels and every milestone they can earn, earned ones with their date, open ones with progress, all computed from the recorded training and games. `utcOffsetMinutes` (the device's offset from UTC) sets today for the streak and Discipline; `language` (de, fr or en, anything else is English) picks the words."
+  myRewards(utcOffsetMinutes: Int, language: String): RewardsOverview!
+    @cost(weight: "10")
+  "Tactics puzzles in random order: of any of the Lichess themes given (all when none), rated between minRating and maxRating. Puzzles the caller has solved are left out. One request draws from a random part of the range, so its puzzles are close in rating."
+  myTacticsPuzzles(
+    themes: [String!]
+    minRating: Int
+    maxRating: Int
+    first: Int! = 10
+  ): [TacticsPuzzle!]! @cost(weight: "10")
+  "Multiple choice: for every move the solver makes in a tactics puzzle, the solution's move and two moves a player of the puzzle's rating would likely try that the engine finds clearly worse. Worked out on the server the first time anyone asks and then stored with the puzzle; only that first time counts toward the `puzzle_choices` rate limit. Null for an unknown puzzle."
+  tacticsChoices(puzzleId: ID!): [TacticsChoiceStep!] @cost(weight: "10")
+  "The caller's tactics rating: 1500 at the start, replayed from their first attempts at tactics puzzles."
+  myTacticsRating: Int! @cost(weight: "10")
+  "The caller's tactics rating, streak and record."
+  myTacticsStanding: TacticsStanding! @cost(weight: "10")
+  "The tactics puzzles the caller solved, the latest first, a page at a time."
+  mySolvedTacticsPuzzles(
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MySolvedTacticsPuzzlesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 20
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "A profile photo by its id (Player.photoId), for the person and their contacts only; null for anyone else and for a photo that was replaced or removed. The bytes behind an id never change."
+  playerPhoto(photoId: ID!): PlayerPhotoImage @cost(weight: "10")
+  "The caller's own public profile; null until setPlayerProfile was called."
+  myPlayerProfile: Player @cost(weight: "10")
+  "The person with exactly this handle (case does not matter), or null. No partial matches and no search by name or email. Someone who blocked the caller is null. At most 30 lookups a minute and 300 an hour; over that the query fails with the message key web_api_errors.rate_limited."
+  playerByHandle(handle: String!): Player @cost(weight: "10")
+  "The person whose invite code this is (MobileInvite.code; case and surrounding blanks do not matter), or null. Someone who blocked the caller is null. Shares the playerByHandle budget; over it the query fails with the message key web_api_errors.rate_limited."
+  playerByInviteCode(code: String!): Player @cost(weight: "10")
+  "The caller's teacher links in both roles, newest request first: REQUESTED and ACTIVE ones, with `includeClosed` also DECLINED and ENDED ones."
+  myTeacherLinks(includeClosed: Boolean! = false): [MobileTeacherLink!]!
+    @cost(weight: "10")
+  "The caller's contacts (accepted requests, so mutual) by display name. Someone who removed their profile is not listed."
+  myContacts: [Player!]! @cost(weight: "10")
+  "The caller's open contact requests, incoming and outgoing, newest first. At most 500 of each, since open requests count toward the contact limit."
+  myContactRequests: [MobileContactRequest!]! @cost(weight: "10")
+  "The caller's own invite code, who invited the caller, and whether the caller can still enter a code with claimInvite (none entered yet, and the account is at most 30 days old)."
+  myInvite: MobileInvite! @cost(weight: "10")
+  "One student of the caller; null unless the caller is the teacher on this active link."
+  studentOverview(linkId: ID!, utcOffsetMinutes: Int, language: String): MobileStudentOverview
+    @cost(weight: "10")
+  "The caller's own games shared on this link (the caller is its student), the most recently shared first; also after the link ended, as long as the games stay shared."
+  mySharedGames(
+    linkId: ID!
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MySharedGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 10
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The games the student of this link shares with the caller, with the filters and order of myMobileGames; empty unless the caller is this link's teacher. After the link ended the teacher keeps reading them, unless the student blocked them. Only the game's own fields can be selected: its navigations (person, opponent, event, users) are refused."
+  studentGames(
+    linkId: ID!
+    search: String
+    playedFrom: LocalDate
+    playedTo: LocalDate
+    botGames: Boolean
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): StudentGamesConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 10
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "One game the student of this link shares with the caller; null otherwise. Only the game's own fields can be selected, as with studentGames."
+  studentGame(linkId: ID!, chessGameId: ID!): ChessGame @cost(weight: "10")
+  "The latest finished analysis of a game the student of this link shares with the caller, as gameAnalysis gives it to the student; null otherwise."
+  studentGameAnalysis(linkId: ID!, chessGameId: ID!): GameAnalysis
+    @cost(weight: "10")
+  "The student's preps as myGamePreps lists them, while the caller is the teacher on this link: the ones the caller made for the student (drafts too) always, also after the link ended (read only); the others only while the link is active and the student shares their preps."
+  studentPreps(linkId: ID!, includeArchived: Boolean! = false): [MobileGamePrep!]!
+    @cost(weight: "10")
+  "One of the student's preps with their drill progress, as studentPreps lists them; null otherwise."
+  studentPrep(linkId: ID!, prepId: ID!): MobileGamePrep @cost(weight: "10")
+  "The coach's latest training plan for one scope of the caller's games; null before the first. Compare gamesAnalysed with myMistakes to see how many games came since."
+  myTrainingPlan(source: MistakeGameSource!, account: String): CoachTrainingPlan
+    @cost(weight: "10")
+  myChessGameById(id: ID!): ChessGame @cost(weight: "10")
+  myOpponents(
+    category: OpponentCategory
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): MyOpponentsConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 10
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  lookupFidePlayer(fideId: Long!): FidePlayerInfo @cost(weight: "10")
+}
+
+type Mutation {
+  "In-app account deletion (App Store guideline 5.1.1(v)). `confirmation` must be \"DELETE\". A PENDING status means the personal data is gone and an external step is still being retried."
+  deleteMyAccount(input: DeleteMyAccountInput!): DeleteMyAccountPayload!
+    @cost(weight: "10")
+  "Queues a whole-game analysis. Quota, queue cap, rate limit, verified email and AI consent are domain outcomes and come back as typed errors, never as transport errors."
+  requestGameAnalysis(input: RequestGameAnalysisInput!): RequestGameAnalysisPayload!
+    @cost(weight: "10")
+  "Thumbs up / down on one coach comment; a null rating clears it (the payload is then empty)."
+  submitCoachCommentFeedback(input: SubmitCoachCommentFeedbackInput!): SubmitCoachCommentFeedbackPayload!
+    @cost(weight: "10")
+  "The caller went through the analysis of one of their games: every key moment shown, or the last move when there is none. Counts once per game towards Wisdom."
+  recordGameReview(input: RecordGameReviewInput!): RecordGameReviewPayload!
+    @cost(weight: "10")
+  "Creates a bot of the caller (`id` null) or changes one of theirs. An unknown `id` is an error. At most 50 bots per person."
+  saveBot(input: SaveBotInput!): SaveBotPayload! @cost(weight: "10")
+  "Removes one of the caller's bots; games played against it stay. Idempotent: an unknown bot yields an empty payload."
+  removeBot(input: RemoveBotInput!): RemoveBotPayload! @cost(weight: "10")
+  "Ask the coach a question about one move of an analysed game. Returns the coach's answer; the question is stored with it, so `coachChat` shows both. One model call: needs a verified email and AI consent and passes the `coach_chat` rate limit."
+  askCoach(input: AskCoachInput!): AskCoachPayload! @cost(weight: "10")
+  "The caller opened a teacher's comments (annotationId) or prep (prepId), exactly one of them: its current version is no longer new. Returns the new counts. web_api_errors.entity_not_found when it is not the caller's."
+  markCoachItemSeen(input: MarkCoachItemSeenInput!): MarkCoachItemSeenPayload!
+    @cost(weight: "10")
+  "Records that the caller accepted the given AI consent version."
+  recordAiConsent(input: RecordAiConsentInput!): RecordAiConsentPayload!
+    @cost(weight: "10")
+  "Records an acceptance or a withdrawal for any legal document key (e.g. analytics)."
+  recordConsent(input: RecordConsentInput!): RecordConsentPayload!
+    @cost(weight: "10")
+  "Challenges a contact to a daily game (daysPerMove 1, 3 or 7) or a live game (timeControl, one of the presets; exactly one of the two, else InputValidationError web_api_errors.contact_game_kind_invalid), the caller's colour WHITE, BLACK or RANDOM. The contact gets a push (and a myContactGameEvents CHALLENGE_RECEIVED). Live: one live game at a time, so not while the caller has a running live game or an own open live challenge (web_api_errors.contact_game_live_busy), nor while the contact plays a live game (contact_game_opponent_live_busy); unanswered, it expires after 60 seconds. Both must be contacts (web_api_errors.contact_game_not_contact) and the caller needs a public profile. Not when either blocked the other (web_api_errors.player_blocked, or player_not_found when the other blocked the caller). One open challenge between two people, whoever asked (contact_game_challenge_open); at most 30 open games and challenges per person (contact_game_limit_reached, contact_game_opponent_limit_reached). At most 10 challenges a minute and 50 a day (RateLimitedError). An unanswered daily challenge expires after 7 days."
+  challengeContact(input: ChallengeContactInput!): ChallengeContactPayload!
+    @cost(weight: "10")
+  "The challenged person accepts (the game starts: colours are set, White has daysPerMove (live: 30 seconds) for the first move, the challenger gets a push and a myContactGameEvents CHALLENGE_ACCEPTED) or declines. Only the challenged person; the same answer again changes nothing. Accepting checks contact and blocks again; a live challenge only when neither player has another running live game or open live challenge (web_api_errors.contact_game_live_busy for the caller, contact_game_opponent_live_busy for the challenger)."
+  respondChallenge(input: RespondChallengeInput!): RespondChallengePayload!
+    @cost(weight: "10")
+  "The challenger takes back an open challenge. Idempotent."
+  cancelChallenge(input: CancelChallengeInput!): CancelChallengePayload!
+    @cost(weight: "10")
+  "The side to move makes a move: UCI plus the ply it is made on. Idempotent: the same move on the same ply again returns the game unchanged (retry freely after a lost answer). Another ply than the game's current one is StalePlyError (reload the game); an illegal move is IllegalMoveError; the other side's turn is web_api_errors.contact_game_not_your_turn; an ended game (also: lost on time) web_api_errors.contact_game_over. Daily: the opponent gets a push. Live: no push; the clock is measured on the server from the previous move. A move by the side an offer was made to declines the draw offer. Checkmate, stalemate, threefold repetition, the fifty-move rule and insufficient material end the game at once. At most 60 moves and draw offers a minute and 600 an hour (RateLimitedError)."
+  makeContactGameMove(input: MakeContactGameMoveInput!): MakeContactGameMovePayload!
+    @cost(weight: "10")
+  "Offers a draw; the other side gets a push (daily games; live: over the subscription only). Once both sides moved (web_api_errors.contact_game_draw_offer_not_allowed before, and when the caller already offered on this ply). Offering while the other side's offer is open accepts it. Repeating an open offer changes nothing. Counts toward the move limit (RateLimitedError)."
+  offerDraw(input: OfferDrawInput!): OfferDrawPayload! @cost(weight: "10")
+  "Accepts (the game is drawn, the offerer gets a push) or declines the other side's open draw offer (web_api_errors.contact_game_no_draw_offer when there is none)."
+  respondDrawOffer(input: RespondDrawOfferInput!): RespondDrawOfferPayload!
+    @cost(weight: "10")
+  "The caller resigns, on either side's move; the opponent gets a push. Before both sides moved the game does not count, so resigning then aborts it. Idempotent."
+  resignContactGame(input: ResignContactGameInput!): ResignContactGamePayload!
+    @cost(weight: "10")
+  "Either player aborts a game before both sides moved (web_api_errors.contact_game_abort_not_allowed after); it goes to no library and the opponent gets a push. Idempotent."
+  abortContactGame(input: AbortContactGameInput!): AbortContactGamePayload!
+    @cost(weight: "10")
+  "The caller finished one lesson of a free course. Counts once per lesson: 2 Knowledge points and a practised day for Discipline."
+  completeCourseLesson(input: CompleteCourseLessonInput!): CompleteCourseLessonPayload!
+    @cost(weight: "10")
+  "Registers (or refreshes) this installation for push. Call it after sign-in and whenever the APNs token changes; the device moves to the caller if someone else used it before."
+  registerMobileDevice(input: RegisterMobileDeviceInput!): RegisterMobileDevicePayload!
+    @cost(weight: "10")
+  "Stops push for this installation (sign-out). Idempotent: an unknown device yields an empty payload."
+  unregisterMobileDevice(input: UnregisterMobileDeviceInput!): UnregisterMobileDevicePayload!
+    @cost(weight: "10")
+  "Anonymous. Creates the account (e-mail not yet verified) and has Keycloak send the verify link. The app signs in with the same password right after."
+  signUpWithEmail(input: SignUpWithEmailInput!): SignUpWithEmailPayload!
+    @cost(weight: "10")
+  "Anonymous. Has Keycloak e-mail a set-new-password link; answers the same for unknown addresses."
+  requestPasswordReset(input: RequestPasswordResetInput!): RequestPasswordResetPayload!
+    @cost(weight: "10")
+  "Sends the verify-email link again to the signed-in user (no-op when already verified)."
+  resendVerificationEmail: ResendVerificationEmailPayload! @cost(weight: "10")
+  "How one endgame drill went: SOLVED_FIRST_TRY played to its goal without a thrown move moves it up a box; MISSED (a thrown move, sent at once) and SOLVED (finished after one) keep it; REVEALED (gave up) sends it back."
+  recordEndgameDrill(input: RecordEndgameDrillInput!): RecordEndgameDrillPayload!
+    @cost(weight: "10")
+  "Stage 1. Searches every position of the game once and returns a node per ply with eval, win percentage and a first verdict - enough to draw an eval graph on its own. Engine only, so it is not gated by consent or quota and is not counted; it does pass the fair-use rate limit. Re-running it supersedes the stored result."
+  runBaseEvaluation(input: RunBaseEvaluationInput!): RunBaseEvaluationPayload!
+    @cost(weight: "10")
+  "Stage 2. Picks the moves worth a deeper look out of the base evaluation. Cheap and almost pure, so this is the stage to re-run with another `maxMoments` until the selection looks right. Needs stage 1 stored for the same moves."
+  runBaseClassification(input: RunBaseClassificationInput!): RunBaseClassificationPayload!
+    @cost(weight: "10")
+  "Stage 3. Runs the multi-line search on the selected moves: best line, refutation, alternatives and the peer lines around the player's rating. Its artifact is the fact packet the coach reads, so once it is stored a comment can be written without an engine. Needs stages 1 and 2 stored for the same moves."
+  runDeepEvaluation(input: RunDeepEvaluationInput!): RunDeepEvaluationPayload!
+    @cost(weight: "10")
+  "Stage 4. Writes the comments and assembles the analysis document from the stored deep evaluation. **The only stage that calls a model**, so this one alone needs a verified email and AI consent, passes the rate limit and queue cap, and counts against the analysis quota. Needs stages 1 to 3 stored for the same moves."
+  runCoaching(input: RunCoachingInput!): RunCoachingPayload! @cost(weight: "10")
+  "The whole pipeline in one request. Queues the first stage that is not stored for the current moves and lets the server run the stages after it, up to the coach when the caller may ask the coach now, else up to the deep evaluation. A closed gate of the coach (quota, queue cap, rate limit, unverified email, missing AI consent) is never an error here: the engine result is produced anyway and `targetReason` says why there is no coach text. Calling it again while a stage runs changes nothing; calling it after a failure resumes at the failed stage. Passes the fair-use rate limit of the stage commands."
+  analyseGame(input: AnalyseGameInput!): AnalyseGamePayload! @cost(weight: "10")
+  "First-party product analytics, at most 50 events per call. Events counted as `rejected` (unknown name, oversized props, withdrawn analytics consent) are dropped for good; do not retry them."
+  trackMobileEvents(input: TrackMobileEventsInput!): TrackMobileEventsPayload!
+    @cost(weight: "10")
+  "How one exercise went: a first-try solve moves the position up a box (due later), a solve after a wrong move keeps it, the solution shown sends it back (due again soon)."
+  recordExerciseResult(input: RecordExerciseResultInput!): RecordExerciseResultPayload!
+    @cost(weight: "10")
+  "Adds a Chess.com or Lichess account of the caller, after asking the site that the player exists. The server then fetches the account's games in the background, newest first. Idempotent: an account the caller already has is returned as it is. At most 30 new names an hour (RateLimitedError)."
+  addGameAccount(input: AddGameAccountInput!): AddGameAccountPayload!
+    @cost(weight: "10")
+  "Adds the Lichess account the caller signed in with (\"Continue with Lichess\") as a game account, like `addGameAccount` with that user name. The app calls it after such a sign-in. Idempotent. A caller who never signed in with Lichess gets an empty payload. Counts toward the addGameAccount budget when the account is new (RateLimitedError)."
+  addGameAccountFromSignIn: AddGameAccountFromSignInPayload! @cost(weight: "10")
+  "Asks the server to fetch the account's new games now (pull to refresh). The sync runs in the background; `lastSyncedAt` changes once it is done. Ignored while the last sync is less than a minute old. An unknown account yields an empty payload."
+  requestGameAccountSync(input: RequestGameAccountSyncInput!): RequestGameAccountSyncPayload!
+    @cost(weight: "10")
+  "Sets which of the account's games the server analyses in the background (engine only): the most recent `count`, every game since `since`, or all. At most `analysisProgress.freeGamesLimit` games are analysed."
+  setGameAccountAnalysis(input: SetGameAccountAnalysisInput!): SetGameAccountAnalysisPayload!
+    @cost(weight: "10")
+  "Removes one of the caller's accounts. Idempotent: an unknown account yields an empty payload."
+  removeGameAccount(input: RemoveGameAccountInput!): RemoveGameAccountPayload!
+    @cost(weight: "10")
+  "The caller has read the thread of a game on a link: its unread count drops to 0. Either side, also after the link ended for a student's own game. web_api_errors.game_not_shared when the caller cannot read it."
+  markGameMessagesRead(input: MarkGameMessagesReadInput!): MarkGameMessagesReadPayload!
+    @cost(weight: "10")
+  "The teacher saves their comments on a game shared with them on an active link. The PGN is validated from the game's start position (PgnInvalidError with the move), and its main line must be the game's moves (web_api_errors.annotation_not_the_game). A draft until publishGameAnnotation; a save after that is visible at once and bumps `version`. Counts toward the teaching budget (RateLimitedError)."
+  saveGameAnnotation(input: SaveGameAnnotationInput!): SaveGameAnnotationPayload!
+    @cost(weight: "10")
+  "The teacher shows their saved comments to the student, who gets a push the first time. Idempotent."
+  publishGameAnnotation(input: PublishGameAnnotationInput!): PublishGameAnnotationPayload!
+    @cost(weight: "10")
+  "The teacher removes their comments from a game still shared on an active link; afterwards the student keeps them. Idempotent: no comments yields an empty payload."
+  deleteGameAnnotation(input: DeleteGameAnnotationInput!): DeleteGameAnnotationPayload!
+    @cost(weight: "10")
+  "Either side writes in the thread of a game shared on an active link; the other side gets a push. Plain text, 1 to 2000 characters, optionally about one ply. Counts toward the teaching budget (RateLimitedError)."
+  sendGameMessage(input: SendGameMessageInput!): SendGameMessagePayload!
+    @cost(weight: "10")
+  "Creates a prep of the caller (`id` null) or changes one of their own. The PGN is checked move by move and stored normalised; an invalid one is a PgnInvalidError with the move. At most 200 preps."
+  saveGamePrep(input: SaveGamePrepInput!): SaveGamePrepPayload!
+    @cost(weight: "10")
+  "The AI coach prepares the caller against one of their opponents: the prep is returned at once with aiStatus PREPARING and gets its lines and notes within a few minutes. Code chooses the moves from the opponent's imported games, the caller's repertoire and theory; the coach writes the notes. At most 3 requests in 24 hours (RateLimitedError); AI consent and a verified email are required."
+  requestAiGamePrep(input: RequestAiGamePrepInput!): RequestAiGamePrepPayload!
+    @cost(weight: "10")
+  "The AI coach adds to one of the caller's preps (not a coach's): it is returned with aiStatus PREPARING and cannot be changed until the coach is done. The caller's moves, their notes and their order stay; the coach adds the opponent's replies and its own moves as variations, notes moves without a note, and puts a better move next to an unsound one of the caller's. Counts toward the same 3 requests in 24 hours as requestAiGamePrep."
+  requestAiGamePrepUpdate(input: RequestAiGamePrepUpdateInput!): RequestAiGamePrepUpdatePayload!
+    @cost(weight: "10")
+  "Puts a prep away after the game (`archived` true) or back into the list."
+  archiveGamePrep(input: ArchiveGamePrepInput!): ArchiveGamePrepPayload!
+    @cost(weight: "10")
+  "Removes one of the caller's preps with its drill history. Idempotent: an unknown prep yields an empty payload."
+  deleteGamePrep(input: DeleteGamePrepInput!): DeleteGamePrepPayload!
+    @cost(weight: "10")
+  "One move of the caller in a prep's drill: SOLVED_FIRST_TRY when played from memory, MISSED for a wrong move, REVEALED when the move was shown. Returns how that move stands now."
+  recordGamePrepMove(input: RecordGamePrepMoveInput!): RecordGamePrepMovePayload!
+    @cost(weight: "10")
+  "Stores a game entered or imported in the mobile app after checking that every move is legal. Idempotent per `clientGameId`, so the offline submit-later queue can retry safely."
+  importMobileGame(input: ImportMobileGameInput!): ImportMobileGamePayload!
+    @cost(weight: "10")
+  "Changes the facts of one of the caller's games besides its moves: colour, result, date, event, time control, names and ratings. The colour can only change while the game has no analysis."
+  updateMobileGame(input: UpdateMobileGameInput!): UpdateMobileGamePayload!
+    @cost(weight: "10")
+  "How one opening position went: learned (shown, then played back) starts it in the first box, a move found from memory moves it up a box, a wrong move keeps it, the move shown sends it back."
+  recordOpeningCard(input: RecordOpeningCardInput!): RecordOpeningCardPayload!
+    @cost(weight: "10")
+  "Ask the coach about a move of an opening line (\"why this move, why not Nf3?\"): the engine checks the position and every move the question names. Returns the coach's answer; the question is stored with it, so `openingCoachChat` shows both. One model call: needs a verified email and AI consent and passes the `coach_chat` rate limit."
+  askOpeningCoach(input: AskOpeningCoachInput!): AskOpeningCoachPayload!
+    @cost(weight: "10")
+  "Adds games of one of the caller's opponents for game prep: movetext without headers, the opponent's side, the result. A game already imported is skipped. At most 500 per call and 2,000 per opponent; per person at most 100 opponents with games and 20 MB of moves, per opponent 4 MB. At most 20 calls a minute and 100 an hour."
+  importOpponentGames(input: ImportOpponentGamesInput!): ImportOpponentGamesPayload!
+    @cost(weight: "10")
+  "Removes all imported games of one of the caller's opponents."
+  deleteOpponentGames(input: DeleteOpponentGamesInput!): DeleteOpponentGamesPayload!
+    @cost(weight: "10")
+  "Blocks a person. Ends at once the contact, open contact requests in both directions, requested or active teacher links in either role, and daily games: open challenges are cancelled, a game before both sides moved is aborted, any other is resigned by the caller (no push). While blocked, the person does not find the caller with playerByHandle and cannot ask them anything; the caller gets web_api_errors.player_blocked when asking the person. The person is not told. Idempotent. Someone who blocked the caller cannot be blocked back: web_api_errors.player_not_found."
+  blockPlayer(input: BlockPlayerInput!): BlockPlayerPayload! @cost(weight: "10")
+  "Lifts the caller's block. Restores nothing: contacts and teacher links must be asked for again. Idempotent; an unknown person, or one who blocked the caller, yields an empty payload."
+  unblockPlayer(input: UnblockPlayerInput!): UnblockPlayerPayload!
+    @cost(weight: "10")
+  "Reports a person, or one of their messages (gameMessageId, which must be theirs and on a link the caller is part of). The account owner gets it by e-mail and reviews it within 24 hours. Does not block; call blockPlayer for that. At most 10 reports a day (RateLimitedError)."
+  reportPlayer(input: ReportPlayerInput!): ReportPlayerPayload!
+    @cost(weight: "10")
+  "Creates or changes the caller's public profile. The handle: 3 to 20 characters of a-z 0-9 _, starting with a letter, stored lower case. It can change once in 30 days; the old one stays held for the caller for those 30 days (HandleTakenError for anyone else). The display name: 1 to 40 characters; empty or null keeps the current one, or on a new profile is the first name and the last name's initial."
+  setPlayerProfile(input: SetPlayerProfileInput!): SetPlayerProfilePayload!
+    @cost(weight: "10")
+  "Sets or clears (null) the caller's avatar: the id of a picture bundled with the app, 1 to 32 characters of a-z 0-9 _. Everyone who sees the profile sees it; a photo (setMyPhoto) stays and is what contacts see. The caller needs a public profile."
+  setMyAvatar(input: SetMyAvatarInput!): SetMyAvatarPayload! @cost(weight: "10")
+  "Sets or removes (null) the caller's photo. The image (JPEG, PNG or WebP), base64, at most 8 MB and 16 megapixels, is turned upright, cropped to its centre square and stored as a new 512 px JPEG without any metadata; the previous photo is deleted. Only the caller and their contacts see it (Player.photoId). The caller needs a public profile. At most 10 changes an hour (RateLimitedError)."
+  setMyPhoto(input: SetMyPhotoInput!): SetMyPhotoPayload! @cost(weight: "10")
+  "Asks a person to be the caller's contact; they get a push and answer with respondContactRequest. If they already asked the caller, this accepts their request instead. Idempotent while the request is open or once they are contacts. The caller needs a public profile. After a decline the same person can be asked again 7 days later (web_api_errors.contact_request_too_soon). Counts toward the playerByHandle budget (RateLimitedError). At most 500 contacts and open requests together."
+  addContact(input: AddContactInput!): AddContactPayload! @cost(weight: "10")
+  "The caller enters the invite code of the person who invited them: both become contacts at once (an open request between them is accepted) and the inviter gets a push. Returns the inviter. Once per person, within 30 days of creating the account (web_api_errors.invite_too_late); the same person's code again is a success, someone else's is web_api_errors.invite_already_claimed, an unknown code web_api_errors.player_not_found. The caller needs a public profile. Counts toward the playerByHandle budget (RateLimitedError)."
+  claimInvite(input: ClaimInviteInput!): ClaimInvitePayload! @cost(weight: "10")
+  "The asked person accepts (both become contacts and the requester gets a push) or declines an open contact request. Only the asked person."
+  respondContactRequest(input: RespondContactRequestInput!): RespondContactRequestPayload!
+    @cost(weight: "10")
+  "Ends a contact on both sides, or withdraws the caller's open request to the person. Idempotent: an unknown person, or one who blocked the caller, yields an empty payload."
+  removeContact(input: RemoveContactInput!): RemoveContactPayload!
+    @cost(weight: "10")
+  "The caller (the student) asks a coach of the directory (Player.coachSlug, coachProfile) to be their teacher; the teacher gets a push. Anyone else is refused (teacher_not_listed). The student needs a public profile. One open or active link per pair; after a decline the same person can be asked again 7 days later (TeacherRequestTooSoonError). At most 20 requests a day."
+  requestTeacher(input: RequestTeacherInput!): RequestTeacherPayload!
+    @cost(weight: "10")
+  "The teacher accepts (the student gets a push) or declines a REQUESTED link. Only the teacher."
+  respondTeacherRequest(input: RespondTeacherRequestInput!): RespondTeacherRequestPayload!
+    @cost(weight: "10")
+  "The student changes what the teacher sees, on a REQUESTED or ACTIVE link; null leaves a switch as it is. Only the student. Takes effect at once."
+  setTeacherLinkSharing(input: SetTeacherLinkSharingInput!): SetTeacherLinkSharingPayload!
+    @cost(weight: "10")
+  "Ends an ACTIVE link (either side; the teacher loses access at once) or withdraws a REQUESTED one (the student; the teacher declines instead). Idempotent on an ENDED link."
+  endTeacherLink(input: EndTeacherLinkInput!): EndTeacherLinkPayload!
+    @cost(weight: "10")
+  "The student shares one of their own games with the teacher of an ACTIVE link; the teacher gets a push the first time. Idempotent. The teacher sees the game, its analysis and engine review until it is unshared or the link ends. At most 20 new shares a minute and 200 a day (RateLimitedError)."
+  shareGameWithTeacher(input: ShareGameWithTeacherInput!): ShareGameWithTeacherPayload!
+    @cost(weight: "10")
+  "The student takes a shared game back from a teacher; access ends at once. Idempotent. Not after the link ended (teacher_link_not_open): the teacher keeps what was shared, read only."
+  unshareGame(input: UnshareGameInput!): UnshareGamePayload! @cost(weight: "10")
+  "The teacher creates a prep for the student of this active link (`id` null) or changes one they made. It is the teacher's draft until shareStudentPrep; then the student trains it read-only and every save is visible at once. The PGN is checked as in saveGamePrep. Counts toward the teaching budget (RateLimitedError) and toward the student's 200 preps."
+  saveStudentPrep(input: SaveStudentPrepInput!): SaveStudentPrepPayload!
+    @cost(weight: "10")
+  "The teacher gives a prep with lines to the student, who gets the prep_shared push the first time. Idempotent."
+  shareStudentPrep(input: ShareStudentPrepInput!): ShareStudentPrepPayload!
+    @cost(weight: "10")
+  "The teacher removes a prep they made for the student, with the student's drill on it, while the link is active; afterwards the student keeps it. Idempotent: an unknown prep yields an empty payload."
+  deleteStudentPrep(input: DeleteStudentPrepInput!): DeleteStudentPrepPayload!
+    @cost(weight: "10")
+  "Ask the coach for a training plan over the analysed games of one scope (the same scopes as myMistakes). One model call: needs a verified email and AI consent and passes the `training_plan` rate limit."
+  requestTrainingPlan(input: RequestTrainingPlanInput!): RequestTrainingPlanPayload!
+    @cost(weight: "10")
+  submitPuzzleAttempt(input: SubmitPuzzleAttemptInput!): SubmitPuzzleAttemptPayload!
+    @cost(weight: "10")
+  deleteChessGame(input: DeleteChessGameInput!): DeleteChessGamePayload!
+    @cost(weight: "10")
+  createOpponent(input: CreateOpponentInput!): CreateOpponentPayload!
+    @cost(weight: "10")
+}
+
+type Subscription {
+  "Every change of one game or challenge of the caller (accept, decline, move, draw offer and answer, resign, abort, loss on time, expiry, end), as the full game seen from the caller, with the live clock as of the delivery (`liveClock.clockAt`). Only the two players may subscribe (else an authorisation error). Nothing is sent on subscribe: load contactGame(id) right after subscribing, and again after a reconnect; drop an update whose `ply` is lower than the one shown. Null if the game is gone (the other player's account was erased)."
+  contactGameUpdated(gameId: ID!): MobileContactGame @cost(weight: "10")
+  "The caller's challenge events, daily and live: CHALLENGE_RECEIVED (a contact challenges the caller), CHALLENGE_ACCEPTED (the caller's challenge was accepted: open the game), CHALLENGE_DECLINED, CHALLENGE_CANCELLED (the challenger withdrew a challenge to the caller) and CHALLENGE_EXPIRED (to both). Each with the game as it is now. Keep it open while the app is in the foreground."
+  myContactGameEvents: MyContactGameEvent! @cost(weight: "10")
+}
+
+type AbortContactGamePayload {
+  mobileContactGame: MobileContactGame
+  errors: [AbortContactGameError!]
+}
+
+type AccountDeletion {
+  id: ID!
+  status: AccountDeletionStatus!
+  requestedAt: DateTime!
+  completedAt: DateTime
+}
+
+type AccountDeletionBlockedError implements Error {
+  message: String!
+  reason: String!
+}
+
+type AchievementView {
+  "Stable id (\"lucena\"); names the picture. Never reused."
+  id: String!
+  category: AchievementCategory!
+  rarity: AchievementRarity!
+  "Secret until earned: name and description are then \"???\" and a hint."
+  hidden: Boolean!
+  "The lane it belongs to; null for the general ones."
+  track: RewardLane
+  "In the requested language."
+  name: String!
+  "What it takes, as a sentence, in the requested language."
+  description: String!
+  "1 for a one-off; the count for a counter."
+  target: Int!
+  "Towards the target; capped at it."
+  progress: Int!
+  "When it was earned: the time of the fact that completed it; null while open. Never taken away."
+  earnedAt: DateTime
+  "Earned and shown for the first time in this response."
+  isNew: Boolean!
+}
+
+type AddContactPayload {
+  player: Player
+  errors: [AddContactError!]
+}
+
+type AddGameAccountFromSignInPayload {
+  gameAccount: GameAccount
+  errors: [AddGameAccountFromSignInError!]
+}
+
+type AddGameAccountPayload {
+  gameAccount: GameAccount
+  errors: [AddGameAccountError!]
+}
+
+type AiConsentRequiredError implements Error {
+  message: String!
+  requiredVersion: Int!
+}
+
+type AiConsentStatus {
+  "The AI consent version the client has to present; 0 when none is published."
+  currentVersion: Int!
+  "Highest version the caller has accepted and not withdrawn."
+  acceptedVersion: Int
+  "True until the caller has accepted `currentVersion`; analysis requests are refused meanwhile."
+  required: Boolean!
+}
+
+type AnalyseGamePayload {
+  gameAnalysisWorkflow: GameAnalysisWorkflow
+  errors: [AnalyseGameError!]
+}
+
+type AnalysisJob {
+  id: ID!
+  chessGameId: ID!
+  chessGame: ChessGame! @cost(weight: "10")
+  status: AnalysisJobStatus! @cost(weight: "10")
+  "Pipeline stage reported while the job runs, e.g. \"engine\"."
+  stage: String
+  "Units of the current stage that are finished (positions, moments or coach comments, depending on the stage). Restarts at 0 with every stage. Null unless the status is RUNNING and the worker has reported progress."
+  progressDone: Int
+  "Units of the current stage in total. progressDone / progressTotal is the progress inside the stage, not of the whole job. Null under the same conditions as progressDone; can be 0."
+  progressTotal: Int
+  "Number of queued jobs of the whole account that are ahead of this one (0 = next). Null unless the status is QUEUED."
+  queuePosition: Int @cost(weight: "10")
+  requestedAt: DateTime!
+  finishedAt: DateTime
+  failureCode: String
+}
+
+type AnalysisLimitReachedError implements Error {
+  message: String!
+  window: LimitWindow!
+  limit: Int!
+  used: Int!
+  resetAt: DateTime!
+}
+
+type AnalysisQueueFullError implements Error {
+  message: String!
+  maxQueuedJobs: Int!
+}
+
+type AnalysisUsage {
+  policy: LimitPolicyKind!
+  "Analyses per calendar day; null means unlimited."
+  dailyLimit: Int
+  dailyUsed: Int!
+  "Next local midnight in the account's quota time zone."
+  dailyResetAt: DateTime!
+  "Analyses per calendar month; null means unlimited."
+  monthlyLimit: Int
+  monthlyUsed: Int!
+  "First local midnight of the next month in the account's quota time zone."
+  monthlyResetAt: DateTime!
+  "The caller's active jobs (queued or running)."
+  queuedJobs: Int!
+  "A further request is refused with AnalysisQueueFullError once `queuedJobs` reaches this."
+  maxQueuedJobs: Int!
+}
+
+type ArchiveGamePrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [ArchiveGamePrepError!]
+}
+
+type AskCoachPayload {
+  coachChatMessage: CoachChatMessage
+  errors: [AskCoachError!]
+}
+
+type AskOpeningCoachPayload {
+  openingCoachMessage: OpeningCoachMessage
+  errors: [AskOpeningCoachError!]
+}
+
+type BadgeProgress {
+  "pattern_fixed, opening_learned or opening_mastered today; more can come, so show an unknown kind from its label."
+  kind: String!
+  "The lane it belongs to."
+  track: RewardLane!
+  "What it is about, as a key: a pattern, \"white:Italian Game\", or empty when general."
+  subject: String!
+  "The subject in words (\"Left a piece hanging\", \"Italian Game · White\"); null when general."
+  subjectLabel: String
+  "The milestone in words, in the requested language."
+  label: String!
+  "What it takes, as a sentence; null when there is nothing to explain."
+  hint: String
+  "Earned and shown for the first time in this response."
+  isNew: Boolean!
+  pattern: String @deprecated(reason: "Use subject and subjectLabel.")
+  opening: String @deprecated(reason: "Use subject and subjectLabel.")
+  color: String @deprecated(reason: "Use subject and subjectLabel.")
+  "1-based stage; 1 for a badge without stages."
+  stage: Int!
+  target: Int!
+  "Towards the target; capped at it."
+  progress: Int!
+  "When it was earned: the time of the result or game that reached it; null while open."
+  earnedAt: DateTime
+}
+
+type BlockPlayerPayload {
+  player: Player
+  errors: [BlockPlayerError!]
+}
+
+type BusinessError implements Error {
+  message: String!
+}
+
+type CancelChallengePayload {
+  mobileContactGame: MobileContactGame
+  errors: [CancelChallengeError!]
+}
+
+type ChallengeContactPayload {
+  mobileContactGame: MobileContactGame
+  errors: [ChallengeContactError!]
+}
+
+type ChessGame {
+  personId: ID!
+  playedDate: LocalDate
+  eventName: String
+  site: String
+  round: String
+  playerColor: ChessGamePlayerColor!
+  opponentName: String
+  result: ChessGameResult!
+  resultText: String!
+  startingFen: String
+  rawPgn: String!
+  analysisPgn: String
+  chessGameEventId: ID
+  opponentId: ID
+  playerElo: Int
+  opponentElo: Int
+  aiAnalysis: ChessGameAiAnalysis
+  precisionAnalysis: ChessGamePrecisionAnalysis
+  isThirdPartyGame: Boolean!
+  whitePlayerId: ID
+  whitePlayerName: String
+  whiteElo: Int
+  blackPlayerId: ID
+  blackPlayerName: String
+  blackElo: Int
+  isBotGame: Boolean!
+  botId: String
+  clientGameId: String
+  timeControl: String
+  playedAt: DateTime
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+  "The most recently requested whole-game analysis job of this game."
+  latestAnalysisJob: AnalysisJob @cost(weight: "10")
+  "The player's mistakes and blunders once the engine analysis (the deep evaluation) of this game is done, with or without the coach; null before."
+  engineReview: GameEngineReview @cost(weight: "10")
+  "Both players' accuracy (0 to 100) once the engine analysis (the deep evaluation) of this game is done; null before."
+  accuracy: GameAccuracy @cost(weight: "10")
+  "The opening the game went into and how long it stayed in the book, once the engine analysis of this game is done; null before."
+  opening: GameOpeningInfo @cost(weight: "10")
+  "True once a finished analysis can be fetched with `gameAnalysis`."
+  hasAnalysis: Boolean! @cost(weight: "10")
+  "The teacher links this game is shared on, for its owner; empty for anyone else. The teachers are in myTeacherLinks."
+  sharedWithLinkIds: [ID!]! @cost(weight: "10")
+  "For its owner: whether a teacher published comments on this game, and whether the owner opened the latest version (markCoachItemSeen); null without published comments and for anyone else."
+  teacherComments: TeacherCommentsState @cost(weight: "10")
+}
+
+type ChessGameAiAnalysis {
+  chessGameId: ID!
+  chessGame: ChessGame
+  whiteElo: Int!
+  blackElo: Int!
+  probabilityGapThreshold: Decimal!
+  engineName: String
+  engineVersion: String
+  analysedAt: DateTime!
+  criticalMoves: [ChessGameCriticalMove!]!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type ChessGameCriticalMove {
+  chessGameAiAnalysisId: ID!
+  chessGameAiAnalysis: ChessGameAiAnalysis
+  ply: Int!
+  sortOrder: Int!
+  moveNumber: Int!
+  color: ChessGamePlayerColor!
+  san: String!
+  uci: String
+  fenBefore: String
+  fenAfter: String
+  playerElo: Int!
+  predictedElo: Int!
+  actualEloProbability: Decimal!
+  predictedEloProbability: Decimal!
+  probabilityGap: Decimal!
+  classification: ChessGameCriticalMoveClassification!
+  explanation: String
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type ChessGamePrecisionAnalysis {
+  chessGameId: ID!
+  chessGame: ChessGame
+  whitePrecision: Decimal!
+  blackPrecision: Decimal!
+  depth: Int!
+  engineName: String
+  engineVersion: String
+  analysedAt: DateTime!
+  moves: [ChessGamePrecisionMove!]!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type ChessGamePrecisionMove {
+  chessGamePrecisionAnalysisId: ID!
+  chessGamePrecisionAnalysis: ChessGamePrecisionAnalysis
+  ply: Int!
+  sortOrder: Int!
+  moveNumber: Int!
+  color: ChessGamePlayerColor!
+  san: String!
+  uci: String
+  bestMoveUci: String
+  bestMoveSan: String
+  matched: Boolean!
+  theory: Boolean!
+  eco: String
+  openingName: String
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type ChessPuzzleAttempt {
+  personId: ID!
+  chessPuzzleId: ID!
+  solved: Boolean!
+  timeSpentMs: Int
+  failedAttempts: Int!
+  hintUsed: Boolean!
+  xpEarned: Int!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+  "What the caller's tactics trainer results of this puzzle gave; null when it has none (other trainers)."
+  tacticsScore: TacticsPuzzleScore @cost(weight: "10")
+}
+
+type ClaimInvitePayload {
+  player: Player
+  errors: [ClaimInviteError!]
+}
+
+type CoachAchievementView {
+  year: Int!
+  text: String!
+}
+
+"A coach in the directory, as a card."
+type CoachCard {
+  slug: String!
+  name: String!
+  "FIDE title: GM, IM, FM, CM, WGM, WIM, WFM or WCM."
+  title: String
+  "In `language` (see coachProfile)."
+  headline: String!
+  "The languages the coach teaches in: de, en, fr."
+  languages: [String!]!
+  "online, inPerson."
+  formats: [String!]!
+  city: String
+  currentElo: Int
+  coachingSince: Int!
+  portraitUrl: String!
+  hasVideo: Boolean!
+}
+
+type CoachCareerView {
+  from: Int!
+  to: Int
+  role: String!
+  org: String
+}
+
+type CoachChatMessage {
+  chessGameId: ID!
+  ply: Int!
+  role: String!
+  text: String!
+  status: String
+  modelId: String
+  promptVersion: String
+  linesJson: String
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type CoachCommentFeedback {
+  id: ID!
+  "Id of the comment inside the analysis document."
+  commentId: ID!
+  rating: CommentRating!
+}
+
+"How to reach the coach; only their active students get it."
+type CoachContactView {
+  email: String
+  phone: String
+  website: String
+}
+
+type CoachConversation {
+  chessGameId: ID!
+  ply: Int!
+  "The move number of the ply, as on a score sheet."
+  moveNumber: Int!
+  "white or black: who played the move."
+  color: String!
+  "The latest question asked."
+  question: String!
+  "The coach's latest answer; null while none was given."
+  answer: String
+  "Questions and answers together."
+  messages: Int!
+  "When the latest message was written."
+  lastMessageAt: DateTime!
+  opponentName: String
+  playedDate: LocalDate
+}
+
+"One page of coachDirectory."
+type CoachDirectoryPage {
+  items: [CoachCard!]!
+  "Pass as `offset` for the next page; null on the last page."
+  nextOffset: Int
+}
+
+type CoachGalleryImageView {
+  url: String!
+  caption: String
+}
+
+"Something a teacher sent the caller: their published comments on one of the caller's games, or a prep they shared. `isNew` until the caller opened this version (markCoachItemSeen)."
+type CoachInboxItem {
+  kind: TeachingItemKind!
+  "Comments: the annotation, for the comments screen."
+  annotationId: ID
+  "Prep: the prep."
+  prepId: ID
+  "The teacher; null only if their profile is gone."
+  teacher: Player
+  "Comments: when they were published or last changed. Prep: when it was shared."
+  at: DateTime!
+  isNew: Boolean!
+  "Comments: true when the teacher changed them after publishing."
+  updated: Boolean!
+  chessGameId: ID
+  whiteName: String
+  blackName: String
+  "Comments: the caller's colour in the game; null when unknown."
+  playerColor: ChessGamePlayerColor
+  "Comments: how many comments with text, variations' included."
+  commentCount: Int
+  "Comments: the first comment, at most 200 characters."
+  firstComment: String
+  "Comments: the move the first comment follows, as \"14. Dd2\"; null for a comment on the game."
+  firstCommentMove: String
+  prepTitle: String
+  opponentName: String
+  gameDate: LocalDate
+}
+
+"One page of coachInbox, newest first."
+type CoachInboxPage {
+  items: [CoachInboxItem!]!
+  "Pass as `before` for the next, older page; null on the last page."
+  nextBefore: DateTime
+}
+
+"How many of the caller's coach items are new, for badges."
+type CoachInboxSummary {
+  newCount: Int!
+  newComments: Int!
+  newPreps: Int!
+  "All comments and preps from teachers, new or not: zero means the caller never got any."
+  totalCount: Int!
+}
+
+type CoachLicenceView {
+  "FST, ST, FT, FI, DI, NI or national."
+  code: String!
+  "national: who issued it."
+  issuer: String
+  year: Int
+}
+
+"A coach's profile in the app's coach CMS. Texts are in `language`: the caller's when the coach teaches in it, else English when the coach does, else the coach's first language."
+type CoachProfileView {
+  slug: String!
+  language: String!
+  languages: [String!]!
+  name: String!
+  title: String
+  trainerLicences: [CoachLicenceView!]!
+  fideId: Int
+  "FIDE federation code, such as SUI."
+  federation: String
+  peakElo: Int
+  peakEloYear: Int
+  currentElo: Int
+  coachingSince: Int!
+  formats: [String!]!
+  city: String
+  "beginner, intermediate, club, advanced."
+  levels: [String!]!
+  "kids, juniors, adults."
+  ageGroups: [String!]!
+  "openings, middlegame, endgames, tactics, strategy, calculation, visualization, gameAnalysis, tournamentPrep, blitz."
+  specializations: [String!]!
+  portraitUrl: String!
+  bannerUrl: String
+  welcomeVideo: CoachVideoView
+  gallery: [CoachGalleryImageView!]!
+  headline: String!
+  about: String!
+  approach: String
+  career: [CoachCareerView!]!
+  achievements: [CoachAchievementView!]!
+  "The coach's app account, to send the request (requestTeacher); null if they blocked the caller."
+  player: Player
+  "The caller's link with the coach as their student: REQUESTED, ACTIVE; null when there is none."
+  teacherLinkStatus: TeacherLinkStatus
+  "Only for the coach's active students, after the coach accepted; null for everyone else."
+  contact: CoachContactView
+}
+
+type CoachTrainingPlan {
+  source: String!
+  externalAccount: String
+  language: String!
+  gamesAnalysed: Int!
+  headline: String!
+  summary: String!
+  focusJson: String!
+  nextStep: String!
+  status: String
+  modelId: String
+  promptVersion: String
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type CoachUsage {
+  "The latest coach analysis of the game; null when there is none."
+  analysis: CoachUsagePart
+  "All answers of the coach chat on this game; null when there are none."
+  chat: CoachUsagePart
+  chatAnswers: Int!
+}
+
+type CoachUsagePart {
+  tokensIn: Int!
+  tokensOut: Int!
+  "Estimated USD at the model's list price; null when not known."
+  costUsd: Decimal
+  modelId: String
+}
+
+"The welcome video: an mp4 of at most 90 s with its poster."
+type CoachVideoView {
+  url: String!
+  posterUrl: String!
+  durationSeconds: Int
+  "WebVTT captions in the profile's language, if there are any."
+  captionsUrl: String
+}
+
+type CompleteCourseLessonPayload {
+  courseLessonCompletion: CourseLessonCompletion
+  errors: [CompleteCourseLessonError!]
+}
+
+type ConsentStatus {
+  key: LegalDocumentKey!
+  "Highest published version of the document; 0 when none is published."
+  currentVersion: Int!
+  "Highest version the caller has accepted and not withdrawn."
+  acceptedVersion: Int
+  "True until the caller has accepted `currentVersion`."
+  required: Boolean!
+  "When the caller last withdrew or refused; null while an acceptance is live."
+  withdrawnAt: DateTime
+}
+
+"The numbers for the app's Play badge."
+type ContactGameBadge {
+  "ACTIVE games where the caller is to move."
+  myTurn: Int!
+  "Open challenges to the caller."
+  incomingChallenges: Int!
+  "myTurn + incomingChallenges: the number on the badge."
+  total: Int!
+}
+
+"The server clock of a live game. The server measures every move from the previous move's server time; run the app's clock from these values with a monotonic timer started when the game arrived, never from the device's wall clock: the clock of `runningSide` loses the time since `clockAt`, the other stands still. Each mover gets `incrementMs` after their move. The two first moves cost no time (each side has 30 seconds for it: `firstMoveMsLeft`); the clocks start with Black's first move. A side whose clock is at zero loses on time within about a second (a move that reaches the server up to 0.5 s late still counts), or it is a draw when the other side cannot mate."
+type ContactGameLiveClock {
+  "The time each side starts with, in ms."
+  initialMs: Int!
+  "Added to the mover's clock after each move (from the third move on), in ms."
+  incrementMs: Int!
+  "White's remaining time in ms as of `clockAt`."
+  whiteRemainingMs: Int!
+  "Black's remaining time in ms as of `clockAt`."
+  blackRemainingMs: Int!
+  "The server time the remaining times (and `firstMoveMsLeft`) refer to: when the server built this answer."
+  clockAt: DateTime!
+  "The side whose clock runs (the side to move, once Black made the first move); null while no clock runs: before Black's first move and after the end."
+  runningSide: ChessGamePlayerColor
+  "Before the clocks start (ACTIVE, fewer than two moves): ms left as of `clockAt` for the side to move to make its first move, else the game is aborted. Null otherwise."
+  firstMoveMsLeft: Int
+}
+
+type CourseLessonCompletion {
+  courseSlug: String!
+  lessonKey: String!
+  completedAt: DateTime!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type CourseSummary {
+  slug: String!
+  "Raised with every change of the document; a cached copy older than this is stale."
+  version: Int!
+  "False: locked. Listed, but myCourse serves no document and no progress is stored."
+  free: Boolean!
+  "beginner, intermediate or advanced."
+  level: String!
+  "In the requested language; English for any other."
+  title: String!
+  "In the requested language; English for any other."
+  summary: String!
+  lessonCount: Int!
+  "Lessons of this course the caller has finished."
+  completedLessons: Int!
+}
+
+type CourseView {
+  slug: String!
+  version: Int!
+  free: Boolean!
+  "The course document (docs/courses/course-format.md, schemaVersion 1) as it was uploaded; null while the course is locked."
+  document: Any
+  "Keys of the lessons the caller has finished."
+  completedLessons: [String!]!
+}
+
+type CreateOpponentPayload {
+  opponent: Opponent
+  errors: [CreateOpponentError!]
+}
+
+type DailyQuestsOverview {
+  "The local day the quests belong to."
+  date: LocalDate!
+  "Three quests: easy, medium, stretch."
+  quests: [DailyQuestView!]!
+  allDone: Boolean!
+  "The day's bonus for all three quests: each of bonusLanes gets this many level points, once all are done."
+  bonusPoints: Int!
+  "The lanes of the day's quests, in quest order; a lane twice gets the bonus twice."
+  bonusLanes: [RewardLane!]!
+  rulesVersion: String!
+}
+
+type DailyQuestView {
+  kind: DailyQuestKind!
+  "Easy, medium or stretch; the list is in this order."
+  size: DailyQuestSize!
+  "What to open, as a key: a mistake pattern (PATTERN_EXERCISES), \"white:Italian Game\" (OPENINGS), a drill key (ENDGAME_DRILL), the lowest rating (TACTICS_RATED), a game id (GAME_REVIEW); null when the trainer opens as it is."
+  subject: String
+  target: Int!
+  "Counted from today's training; capped at the target."
+  progress: Int!
+  done: Boolean!
+  "The quest in words, in the requested language."
+  goal: String!
+  "Why it was picked, as one sentence in the requested language."
+  reason: String!
+}
+
+type DeleteChessGamePayload {
+  chessGame: ChessGame
+  errors: [DeleteChessGameError!]
+}
+
+type DeleteGameAnnotationPayload {
+  mobileGameAnnotation: MobileGameAnnotation
+  errors: [DeleteGameAnnotationError!]
+}
+
+type DeleteGamePrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [DeleteGamePrepError!]
+}
+
+type DeleteMyAccountPayload {
+  accountDeletion: AccountDeletion
+  errors: [DeleteMyAccountError!]
+}
+
+type DeleteOpponentGamesPayload {
+  mobileOpponentGames: MobileOpponentGames
+  errors: [DeleteOpponentGamesError!]
+}
+
+type DeleteStudentPrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [DeleteStudentPrepError!]
+}
+
+type EmailAccountReceipt {
+  "Always true; a reset for an unknown address answers the same as a known one."
+  accepted: Boolean!
+}
+
+type EmailNotVerifiedError implements Error {
+  message: String!
+}
+
+type EmailTakenError implements Error {
+  message: String!
+}
+
+type EndgameDrill {
+  key: String!
+  "The start position; the student is the side to move."
+  fen: String!
+  goal: EndgameGoal!
+  "The repetition box; null while never tried."
+  box: Int
+  attempts: Int!
+  solved: Int!
+  dueAt: DateTime
+  isDue: Boolean!
+}
+
+type EndgameDrillProgress {
+  drillKey: String!
+  box: Int!
+  attempts: Int!
+  solved: Int!
+  lastAttemptAt: DateTime!
+  dueAt: DateTime!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type EndgameDrillTopic {
+  "Topic key, as in myEndgames."
+  topic: String!
+  "The Lichess puzzle theme of myEndgamePuzzles; null when the topic has none."
+  puzzleTheme: String
+  drills: [EndgameDrill!]!
+  "Drills due now, new ones included."
+  due: Int!
+}
+
+type EndgameGame {
+  chessGameId: ID!
+  playedDate: LocalDate
+  opponentName: String
+  result: OpeningGameResult!
+  color: String!
+  entryPly: Int!
+  exitPly: Int!
+  entryFen: String!
+  entryValue: EndgameValue!
+  exitValue: EndgameValue!
+  gradedBy: String!
+  errorPlies: [Int!]!
+}
+
+type EndgameMoveResult {
+  "False: the move turned a win into a draw or loss, or a draw into a loss."
+  kept: Boolean!
+  "When not kept: the moves that kept the value (UCI)."
+  bestMoves: [String!]!
+  "The opponent's reply; null when the play-out is over."
+  replyUci: String
+  "The position now: after the reply, else after the move."
+  fen: String!
+  "Set when the play-out is over."
+  outcome: EndgameOutcome
+  "Whether the outcome completes the drill's goal; null while it goes on."
+  success: Boolean
+}
+
+type EndgamePuzzle {
+  id: ID!
+  "The position before the opponent's move, the first of movesUci."
+  fen: String!
+  "The opponent's move, then the solution: the solver's moves and the opponent's replies in turn."
+  movesUci: [String!]!
+  "Tried before and not solved yet."
+  tried: Boolean!
+}
+
+type EndgameSourceSummary {
+  source: MistakeGameSource!
+  account: String
+  games: Int!
+  topics: [EndgameTopicSummary!]!
+  pending: Int!
+}
+
+type EndgameTopicSummary {
+  topic: String!
+  games: Int!
+  kept: Int!
+  winning: Int!
+  converted: Int!
+  level: Int!
+  held: Int!
+  losing: Int!
+  saved: Int!
+  gamesWithErrors: Int!
+  "The position where the topic started in the latest game; its games via myEndgameGames."
+  latestFen: String
+  "The student's colour in that game: white or black."
+  latestColor: String
+}
+
+type EndgameTrainer {
+  "Student moves that hold a DRAW drill."
+  holdMoves: Int!
+  topics: [EndgameDrillTopic!]!
+}
+
+type EndTeacherLinkPayload {
+  mobileTeacherLink: MobileTeacherLink
+  errors: [EndTeacherLinkError!]
+}
+
+"One run of one stage of the analysis pipeline for one game, with its artifact."
+type EngineStageRun {
+  id: ID!
+  chessGameId: ID!
+  "Which pipeline stage this run computed."
+  stage: EngineStage!
+  status: AnalysisJobStatus! @cost(weight: "10")
+  "The stage result exactly as chess-ai produced it, or null until the run finishes. Opaque to the backend; its shape is owned by chess-ai."
+  artifact: Any @cost(weight: "10")
+  "What the run cost (engine milliseconds, engine calls), or null until it finishes."
+  metrics: Any @cost(weight: "10")
+  "Step chess-ai reports while the run works; null when it is not running."
+  progressStage: String
+  "Units finished inside the current step."
+  progressDone: Int
+  "Units of the current step in total."
+  progressTotal: Int
+  "Set when a newer run of the same stage finished; a superseded run is history."
+  supersededAt: DateTime
+  "The run whose artifact was used as input, when this stage needed one."
+  baseEvaluationRunId: ID
+  "The classification run whose artifact was used as input; deep evaluation only."
+  baseClassificationRunId: ID
+  requestedAt: DateTime!
+  startedAt: DateTime
+  finishedAt: DateTime
+  "Machine-readable reason; null unless the run failed."
+  failureCode: String
+  "A fixed, safe sentence when the run failed, else null. The reason is `failureCode`; the server's own error text is not exposed."
+  failureMessage: String @cost(weight: "10")
+}
+
+type ExerciseMoveCheck {
+  moveSan: String!
+  "As good as the engine's move: the exercise is solved."
+  accepted: Boolean!
+  "best, good, inaccuracy, mistake or blunder."
+  classification: String!
+  winPctLoss: Float!
+  "The engine's first choice in the position."
+  bestSan: String
+  "After an accepted move, how the game goes on in UCI: the opponent's reply first, at most four plies, ending on the student's move. Empty otherwise."
+  lineUci: [String!]!
+}
+
+type ExerciseProgress {
+  chessGameId: UUID!
+  chessGame: ChessGame
+  ply: Int!
+  box: Int!
+  attempts: Int!
+  solved: Int!
+  lastAttemptAt: DateTime!
+  dueAt: DateTime!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+  "What the last result of this position gave: finding the move at the first try 1 point the first time, 0.5 the second, 0.25 from the third on; a wrong move -0.25; in the lane of its kind of mistake. Null when it gave nothing."
+  lastReward: ExerciseReward @cost(weight: "10")
+}
+
+type ExerciseProgressSummary {
+  total: Int!
+  "Never tried."
+  new: Int!
+  "Tried before and due again now."
+  due: Int!
+  "In the last box: solved first try several times in a row."
+  mastered: Int!
+  "Tried at least once."
+  practised: Int!
+  "Tried at or after `since` (e.g. the start of the student's day); 0 without it."
+  practisedSince: Int!
+  "When the next tried position is due again; null when one is due now or none was tried."
+  nextDueAt: DateTime
+}
+
+type ExerciseReward {
+  lane: RewardLane!
+  points: Float!
+}
+
+type FeatureFlag {
+  key: String!
+  enabled: Boolean!
+}
+
+type FidePlayerInfo {
+  fideId: Long!
+  firstName: String!
+  lastName: String!
+  title: String
+  federation: String
+  sex: String
+  birthYear: Int
+  standardRating: Int
+  rapidRating: Int
+  blitzRating: Int
+}
+
+type GameAccount {
+  personId: ID!
+  site: GameAccountSite!
+  username: String!
+  analysisMode: GameAccountAnalysisMode!
+  analysisCount: Int
+  analysisSince: DateTime
+  lastSyncedAt: DateTime
+  historyBefore: DateTime
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+  "How far the background engine analysis of the account's games is."
+  analysisProgress: GameAccountAnalysisProgress! @cost(weight: "10")
+}
+
+"How far the server's background engine analysis (no AI coach) of the account's games is. It covers the games the person wants (`GameAccount.analysisMode`), bullet left out, newest first, at most `freeGamesLimit` of them."
+type GameAccountAnalysisProgress {
+  "The account's games on the server that the analysis can cover (bullet left out)."
+  availableGames: Int!
+  "The games the person wants analysed, before the free limit."
+  wantedGames: Int!
+  "The games the server analyses: the wanted ones within the free limit."
+  targetGames: Int!
+  "Target games whose engine analysis is done; their mistakes count in `myMistakes`."
+  analysedGames: Int!
+  "Target games being analysed right now."
+  runningGames: Int!
+  "Target games that could not be analysed; they are not tried again."
+  failedGames: Int!
+  "The most games analysed per account for free."
+  freeGamesLimit: Int!
+}
+
+type GameAccuracy {
+  white: Float!
+  black: Float!
+}
+
+type GameAnalysis {
+  "The caller's own feedback on comments of this analysis."
+  commentFeedback: [CoachCommentFeedback!]! @cost(weight: "10")
+  id: ID!
+  chessGameId: ID!
+  "Major version of the document contract. A client that only knows an older major shows an update hint."
+  schemaVersion: Int!
+  schemaMinor: Int!
+  createdAt: DateTime!
+  modelId: String!
+  promptVersion: String!
+  "The analysis document exactly as chess-ai produced it."
+  document: Any!
+}
+
+"A stage run without its artifact, for polling. Read the artifact with `engineStageRun(id)`."
+type GameAnalysisStageRun {
+  id: ID!
+  status: AnalysisJobStatus!
+  "True once the artifact is stored and can be fetched or fed to the next stage."
+  hasArtifact: Boolean!
+  "Step chess-ai reports while the run works; null when it is not running."
+  progressStage: String
+  progressDone: Int
+  progressTotal: Int
+  "Coach character of a coaching run; null on the engine stages."
+  persona: String
+  "Language of a coaching run, and of the engine stages of a chained analysis, which hand it on to the coach; null on an engine stage started on its own."
+  language: String
+  requestedAt: DateTime!
+  startedAt: DateTime
+  finishedAt: DateTime
+  "Machine-readable reason; null unless the run failed."
+  failureCode: String
+  "A fixed, safe sentence when the run failed, else null. The reason is `failureCode`; the server's own error text is not exposed."
+  failureMessage: String
+}
+
+"The analysis pipeline of one game: the four stages in order, what each one is doing, and which one can be started next. Poll this while a stage runs; fetch a stage's data with `engineStageRun(id)` when you want the artifact itself."
+type GameAnalysisWorkflow {
+  chessGameId: ID!
+  "The four stages, always in pipeline order."
+  stages: [GameAnalysisWorkflowStage!]!
+  "The earliest stage that can be started and is not ready yet - the button to light up. Null when the pipeline is finished or is waiting on a run."
+  nextRunnableStage: EngineStage
+  "True when all four stages are ready, so the analysis document is stored."
+  isComplete: Boolean!
+  "The pipeline as one state, for a client that shows a single button: IDLE, ANALYSING, READY, STALE or FAILED. `analyseGame` moves it to ANALYSING; READY means there is something current to open, with or without the coach."
+  state: AnalysisWorkflowState!
+  "How far the chain has come, 0 to 1, while `state` is ANALYSING; null otherwise. Finished stages count by their typical share of the wall clock, the running one by its own counter."
+  progress: Float
+  "The last stage the newest `analyseGame` request set out to reach: COACHING when the coach was allowed, DEEP_EVALUATION when a gate of the coach was closed. Null when the stages were started one by one."
+  targetStage: EngineStage
+  "Why the chain stops short of the coach, when it does: the quota, the queue cap, the rate limit, an unverified email or missing AI consent. Null when nothing stands in the way. Read it with `myAnalysisUsage` to tell the user when the coach is available again."
+  targetReason: AnalysisTargetReason
+}
+
+"One stage of the pipeline for one game."
+type GameAnalysisWorkflowStage {
+  stage: EngineStage!
+  "Where this stage stands. STALE means it finished but its input has since moved on."
+  state: AnalysisStageState!
+  "True when this stage can be started right now."
+  runnable: Boolean!
+  "The nearest earlier stage that is not ready; null when nothing blocks this one."
+  blockedBy: EngineStage
+  "True for the one stage that calls a model. Only that stage needs AI consent and counts against the analysis quota."
+  usesModel: Boolean!
+  "The run this state was read off, or null when the stage never ran."
+  run: GameAnalysisStageRun
+}
+
+type GameEngineReview {
+  mistakes: Int!
+  blunders: Int!
+}
+
+"The thread about one game on one link, as the caller sees it: how many messages, how many of the other side's they have not read (markGameMessagesRead), and the newest."
+type GameMessageThread {
+  linkId: ID!
+  chessGameId: ID!
+  messageCount: Int!
+  "The other side's messages the caller has not read."
+  unreadCount: Int!
+  latestMessage: MobileGameMessage!
+  "The game's players, for a title; null when unknown."
+  whiteName: String
+  blackName: String
+}
+
+type GameOpeningInfo {
+  name: String!
+  eco: String
+  theoryPlies: Int!
+  leftTheoryBy: String
+}
+
+type GameReview {
+  chessGameId: ID!
+  chessGame: ChessGame
+  reviewedAt: DateTime!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type GameWindow {
+  games: Int!
+  mistakes: Int!
+}
+
+type HandleChangeTooSoonError implements Error {
+  message: String!
+  nextChangeAt: DateTime!
+}
+
+type HandleInvalidError implements Error {
+  message: String!
+  reason: HandleInvalidReason!
+}
+
+type HandleTakenError implements Error {
+  message: String!
+}
+
+type IllegalMoveError implements Error {
+  message: String!
+  uci: String!
+}
+
+type ImportMobileGamePayload {
+  chessGame: ChessGame
+  errors: [ImportMobileGameError!]
+}
+
+type ImportOpponentGamesPayload {
+  mobileOpponentGames: MobileOpponentGames
+  errors: [ImportOpponentGamesError!]
+}
+
+type InputValidationError implements Error {
+  message: String!
+  propertyName: String!
+}
+
+type LaneLevel {
+  lane: RewardLane!
+  "1 to 99; 0 before the first level. Discipline: practised days in the last 99."
+  level: Int!
+  "Everything the lane earned, rounded down; keeps counting past level 99. Discipline: the days."
+  points: Int!
+  "The points with their fraction: the tactics trainer gives and takes parts of a point."
+  exactPoints: Float!
+  "Points where this level started."
+  thisLevelAt: Int!
+  "Points the next level needs; equal to thisLevelAt at 99 and for Discipline."
+  nextLevelAt: Int!
+  "The emblem: the first level of the tier (1, 10, 20 ... 80, 99)."
+  tier: Int!
+  "The lane's name in the requested language."
+  label: String!
+}
+
+type LegalDocument {
+  id: ID!
+  key: LegalDocumentKey!
+  version: Int!
+  "Language of this text; may be the \"en\" fallback."
+  language: String!
+  title: String!
+  bodyMarkdown: String!
+  providerName: String
+  publishedAt: DateTime!
+  "True for placeholder texts that have not been legally reviewed."
+  isDraft: Boolean!
+}
+
+type MakeContactGameMovePayload {
+  mobileContactGame: MobileContactGame
+  errors: [MakeContactGameMoveError!]
+}
+
+type MarkCoachItemSeenPayload {
+  coachInboxSummary: CoachInboxSummary
+  errors: [MarkCoachItemSeenError!]
+}
+
+type MarkGameMessagesReadPayload {
+  gameMessageThread: GameMessageThread
+  errors: [MarkGameMessagesReadError!]
+}
+
+type MistakeCircumstanceCount {
+  circumstance: String!
+  count: Int!
+}
+
+type MistakeExercise {
+  chessGameId: ID!
+  "1-based ply of the mistake; the position to solve is the one before it."
+  ply: Int!
+  moveNumber: Int!
+  "white or black: the side to move, the student's."
+  color: String!
+  pattern: String!
+  severity: String!
+  "The move played in the game."
+  playedSan: String!
+  "The engine's better move: the solution."
+  bestSan: String!
+  winPctLoss: Float!
+  peersFound: Boolean
+  "The game's start position when it is not the usual one."
+  startingFen: String
+  "The game's moves without headers or comments; replay ply - 1 of them."
+  movesPgn: String!
+  opponentName: String
+  playedDate: LocalDate
+  "The spaced-repetition box, 0 to 4; null for a position never tried."
+  box: Int
+  "Tried before and due again now."
+  due: Boolean!
+}
+
+type MistakeGame {
+  chessGameId: ID!
+  playedDate: LocalDate
+  "When the game ended; set for games from Chess.com or Lichess."
+  playedAt: DateTime
+  "The game's PGN TimeControl tag, e.g. \"180+2\"; null when unknown."
+  timeControl: String
+  opponentName: String
+  "Mistakes and blunders the player made in it; 0 is a clean game."
+  mistakes: Int!
+  blunders: Int!
+}
+
+type MistakeMove {
+  chessGameId: ID!
+  ply: Int!
+  moveNumber: Int!
+  "white or black."
+  color: String!
+  san: String!
+  bestSan: String
+  "mistake or blunder."
+  severity: String!
+  winPctLoss: Float!
+  "opening, middlegame or endgame."
+  phase: String!
+  "Any of threw_win, tilt, time_trouble, rushed."
+  circumstances: [String!]!
+  "Most players at the student's level find the better move; null when unknown."
+  peersFound: Boolean
+  opponentName: String
+  playedDate: LocalDate
+  playedAt: DateTime
+  "The game's PGN TimeControl tag; null when unknown."
+  timeControl: String
+}
+
+type MistakePatternCount {
+  "hanging_piece, missed_tactic, … (see MistakePatternSummary.pattern)."
+  pattern: String!
+  count: Int!
+  blunders: Int!
+  "Win chance these moves gave away together, in percentage points."
+  winPctLost: Float!
+  "How many of them most players at the student's level would have avoided."
+  peersFound: Int!
+  "Games with at least one of them."
+  games: Int!
+}
+
+type MistakeSummary {
+  "Analysed games of the scope."
+  gamesAnalysed: Int!
+  "Mistakes and blunders in them."
+  mistakes: Int!
+  "Games without a mistake."
+  cleanGames: Int!
+  "Games with one mistake."
+  oneMistakeGames: Int!
+  "Games with two or three mistakes."
+  fewMistakesGames: Int!
+  "Games with four mistakes or more."
+  manyMistakesGames: Int!
+  "Games in a row, the latest first, with at most one mistake."
+  streak: Int!
+  "The longest such run."
+  bestStreak: Int!
+  "Mistakes per game in the last 10 games; null with fewer than 5."
+  recentAverage: Float
+  "Mistakes per game in the 10 games before those; null with fewer than 5."
+  earlierAverage: Float
+  "The paces the scope has games of (whatever pace was asked for), fastest first."
+  paces: [String!]!
+  "The kinds of mistake, the costliest first; their moves via myMistakeExamples."
+  patterns: [MistakePatternCount!]!
+  circumstances: [MistakeCircumstanceCount!]!
+  "The latest games (at most 10) with their mistake counts; all of them via myMistakeGames."
+  recentGames: [MistakeGame!]!
+}
+
+"A bot the caller set up to play against. The bot runs on the phone; the server keeps its settings per person, across all games scopes. Games against it are imported with `importMobileGame` (`source: MOBILE_BOT`, `botId`) into the caller's own games."
+type MobileBot {
+  id: ID!
+  name: String!
+  "The bot's strength, 600 to 2600."
+  elo: Int!
+  "The side the user plays; null = random each game."
+  playerColor: ChessGamePlayerColor
+  "Opening the bot plays: an ECO name or name prefix from the lichess chess-openings list, e.g. \"Sicilian Defense\" or \"Sicilian Defense: Najdorf Variation\"; null = no opening."
+  opening: String
+  "True: the bot plays exactly the one line named `opening`; false: it chooses among all lines under that name (a whole family or variation). Always false without an opening."
+  openingLineOnly: Boolean!
+  "Legacy: bots belong to the person, not to a games scope. Always null for new bots."
+  site: GameAccountSite
+  "Legacy: bots belong to the person, not to a games scope. Always null for new bots."
+  account: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type MobileConfig {
+  "Older app versions must ask the user to update."
+  minSupportedAppVersion: String!
+  "Highest analysis document `schema_version` the backend serves."
+  maxAnalysisSchemaVersion: Int!
+  supportedCoachLanguages: [String!]!
+  "Initial interval of the client's foreground job poller."
+  jobPollIntervalSeconds: Int!
+  featureFlags: [FeatureFlag!]!
+  "The AI consent version the client has to present; 0 when none is published."
+  currentAiConsentVersion: Int!
+}
+
+"A game against a contact, seen from the caller: daily (`daysPerMove`) or live (`timeControl` and `liveClock`). It starts as a challenge (status CHALLENGED) and becomes the game when the challenged person accepts (ACTIVE), under the same id. It ends FINISHED (with a result, and a copy in each player's library: `myChessGameId`), ABORTED (before both sides moved; no result, no library game), or, as a challenge, DECLINED, CANCELLED or EXPIRED (daily after 7 days, live after 60 seconds). The server referees: the app sends only a move in UCI and the ply it was made on (makeContactGameMove). Live changes arrive over the contactGameUpdated subscription."
+type MobileContactGame {
+  id: ID!
+  status: ContactGameStatus!
+  "True when the caller sent the challenge; false when the caller was challenged."
+  challengedByMe: Boolean!
+  "The other player; null only if their profile is gone."
+  opponent: Player
+  "The challenger's colour as asked for: WHITE, BLACK or RANDOM."
+  colorChoice: ContactGameColorChoice!
+  "The caller's colour. Null only on a challenge with RANDOM, where it is drawn when the challenge is accepted."
+  myColor: ChessGamePlayerColor
+  "A daily game: days for each move, 1, 3 or 7. Null on a live game."
+  daysPerMove: Int
+  "True on a live game (timeControl set), false on a daily game."
+  isLive: Boolean!
+  "A live game: the preset. Null on a daily game."
+  timeControl: ContactGameTimeControl
+  "A live game: the server clock. Null on a daily game."
+  liveClock: ContactGameLiveClock
+  "The number of moves made (half-moves); the next move is made on this ply."
+  ply: Int!
+  "The moves in UCI (e2e4, e7e8q; castling as e1g1), in order."
+  movesUci: [String!]!
+  "The same moves in SAN (e4, exd8=Q+, O-O, Qh5#), in order."
+  movesSan: [String!]!
+  "The position after the moves, as FEN."
+  fen: String!
+  "The side to move in `fen`."
+  sideToMove: ChessGamePlayerColor!
+  "True on an ACTIVE game where the caller is to move."
+  isMyTurn: Boolean!
+  "When the side to move loses on time (ACTIVE only). Daily: reset to now + daysPerMove after every move; the server applies it within a minute. Live: the first-move deadline before the clocks start, then when the running clock reaches zero (for display only; count down from liveClock). The side to move loses, or it is a draw when the other side cannot mate (king alone, or king and one knight or bishop); a side that never moved aborts the game instead."
+  deadlineAt: DateTime
+  drawOffer: ContactGameDrawOfferState!
+  "True when offerDraw would be accepted now: an ACTIVE game where both sides moved, no offer of the caller is open, and the caller did not offer on this ply already."
+  canOfferDraw: Boolean!
+  "True when abortContactGame would be accepted now: an ACTIVE game before both sides moved."
+  canAbort: Boolean!
+  "WHITE_WINS, BLACK_WINS or DRAW on a FINISHED game; null otherwise."
+  result: ChessGameResult
+  "The result for the caller on a FINISHED game; null otherwise."
+  myOutcome: ContactGameOutcome
+  "Why a FINISHED or ABORTED game ended. On an ABORTED game: ABORTED (a player aborted, or a block ended it early) or TIMEOUT (a side never made its first move)."
+  endReason: ContactGameEndReason
+  "On an ended game or challenge: true when the caller resigned, aborted, declined or cancelled; false when the other player did; null when nobody did (checkmate, timeout, expiry, ...)."
+  endedByMe: Boolean
+  "The caller's copy of a FINISHED game in their library (myMobileGames, myChessGameById, analysis); null otherwise, or once the caller deleted it."
+  myChessGameId: ID
+  "When the challenge was sent."
+  challengedAt: DateTime!
+  "When an open challenge expires if nobody answers it (CHALLENGED only)."
+  challengeExpiresAt: DateTime
+  startedAt: DateTime
+  lastMoveAt: DateTime
+  endedAt: DateTime
+}
+
+"An open request to become contacts. The other person answers an incoming one with respondContactRequest; the caller takes back an outgoing one with removeContact."
+type MobileContactRequest {
+  id: ID!
+  direction: ContactRequestDirection!
+  "The other person: the requester of an incoming request, the asked one of an outgoing one."
+  other: Player!
+  requestedAt: DateTime!
+}
+
+type MobileDevice {
+  id: ID!
+  deviceId: String!
+  environment: ApnsEnvironment!
+  appVersion: String
+  locale: String
+  lastSeenAt: DateTime!
+  "Set once the device was unregistered."
+  revokedAt: DateTime
+}
+
+type MobileEventBatch {
+  accepted: Int!
+  rejected: Int!
+}
+
+"A teacher's comments and lines on a game a student shared: one PGN whose main line is the game's moves, with comments, variations, NAGs and arrows ([%cal], [%csl]). The student sees it once published and keeps it when the game is unshared or the lessons end."
+type MobileGameAnnotation {
+  id: ID!
+  chessGameId: ID!
+  "The link the teacher wrote it on."
+  linkId: ID!
+  "The teacher; null only if their profile is gone."
+  teacher: Player
+  "Movetext from the game's start position, no headers, result `*`."
+  pgn: String!
+  "Moves in the PGN, every variation counted."
+  nodes: Int!
+  "1 until published; every save after that adds one, so the student can see it was updated."
+  version: Int!
+  "Null while it is the teacher's draft."
+  publishedAt: DateTime
+  updatedAt: DateTime!
+  "When the student opened this version (markCoachItemSeen); null while it is new to them and for a draft."
+  seenAt: DateTime
+}
+
+"One message in the thread between a student and a teacher about one shared game."
+type MobileGameMessage {
+  id: ID!
+  chessGameId: ID!
+  linkId: ID!
+  "The writer; null only if their profile is gone."
+  author: Player
+  "True when the caller wrote it."
+  mine: Boolean!
+  body: String!
+  "The move it is about (the position after this ply); null for the whole game."
+  ply: Int
+  createdAt: DateTime!
+}
+
+"Opening lines the caller learns before one game against one opponent. The lines are one PGN with variations and comments: on the caller's turn the first move is the one to play (others are alternatives), on the opponent's turn every reply is a line to learn."
+type MobileGamePrep {
+  id: ID!
+  title: String!
+  "The caller's side in the game."
+  color: ChessGamePlayerColor!
+  gameDate: LocalDate
+  "The opponent record (myOpponents), when the prep is against one."
+  opponentId: ID
+  opponentName: String
+  opponentRating: Int
+  "Who made it. The caller can change their own (STUDENT) and the AI coach's (AI) unless the coach is working on it; a teacher's (TEACHER) only the teacher changes, the student can copy it."
+  source: GamePrepSource!
+  "The teacher who made it, for source TEACHER; null otherwise or when their profile is gone."
+  author: Player
+  "When the teacher shared it, for source TEACHER; null while it is the teacher's draft (only the teacher sees it then) and for every other source."
+  sharedAt: DateTime
+  "For source TEACHER: when the student opened this version (markCoachItemSeen); null while it is new to them, and for every other source."
+  seenAt: DateTime
+  "Where the AI coach's work stands, for a prep from requestAiGamePrep or requestAiGamePrepUpdate; null otherwise. PREPARING: the coach works on it and it cannot be changed (a new prep has no lines yet); poll gamePrep or wait for the prep_ready push. FAILED: the coach could not make it (no lines) or could not add to it (lines unchanged)."
+  aiStatus: GamePrepAiStatus
+  "Free text for the whole prep."
+  notes: String!
+  "Movetext with variations, comments and NAGs, no headers, result `*`; empty for a new prep."
+  pgn: String!
+  "Moves in the PGN, every variation counted."
+  nodes: Int!
+  "1 for a new prep, one more on every change."
+  version: Int!
+  archivedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  "The drill per move of the caller, from `recordGamePrepMove`; only on `gamePrep`, null in lists."
+  progress: [MobileGamePrepPosition!]
+}
+
+"How one move of the caller stands in a prep's drill."
+type MobileGamePrepPosition {
+  "The position before the move: the first four FEN fields."
+  fen: String!
+  moveUci: String!
+  "Moves played from memory or missed here."
+  attempts: Int!
+  misses: Int!
+  "Moves from memory in a row up to now; the move counts as known from 2."
+  streak: Int!
+  known: Boolean!
+  lastResult: ExerciseResult!
+  lastAttemptAt: DateTime!
+}
+
+"Who brought the caller to the app."
+type MobileInvite {
+  "The caller's invite code, for the link https://bognerchess.com/app?i=<code>; null without a public profile."
+  code: String
+  "The person whose code the caller entered with claimInvite; null when none, or their profile is gone."
+  invitedBy: Player
+  "True while the caller can still enter an invite code."
+  canClaim: Boolean!
+}
+
+"The games of one opponent the caller imported for game prep, counted by the opponent's side. They are not the caller's own games: they never show in the game list, statistics or rewards."
+type MobileOpponentGames {
+  opponentId: ID!
+  "Games the opponent had White in."
+  white: Int!
+  "Games the opponent had Black in."
+  black: Int!
+  lastPlayedOn: LocalDate
+  "Games the last import added (the same game twice is stored once); 0 on queries."
+  added: Int!
+}
+
+"What the opponent chose in each position of their imported games with one colour."
+type MobileOpponentTree {
+  opponentId: ID!
+  "The opponent's side in these games."
+  color: ChessGamePlayerColor!
+  "Games that replayed."
+  games: Int!
+  "Games that did not replay from the standard position."
+  skipped: Int!
+  "Positions up to `maxFullmove`, the most played first, at most 4,000. Look a board up by its first four FEN fields (en passant only when a capture is legal, as dartchess writes it)."
+  positions: [MobileOpponentTreePosition!]!
+}
+
+type MobileOpponentTreeMove {
+  uci: String!
+  san: String!
+  games: Int!
+  "The opponent's points in those games with a known result."
+  score: Float!
+  "Games with a known result."
+  scored: Int!
+}
+
+type MobileOpponentTreePosition {
+  fen: String!
+  "Moves by either side in this position, the most played first."
+  moves: [MobileOpponentTreeMove!]!
+}
+
+"A report the caller sent; the account owner reviews it."
+type MobilePlayerReport {
+  id: ID!
+  reason: PlayerReportReason!
+  createdAt: DateTime!
+}
+
+"What a teacher sees of one student: the link (with the student as `other`), and, when the student shares their profile, their rewards and tactics rating."
+type MobileStudentOverview {
+  link: MobileTeacherLink!
+  "Levels, milestones and streak, computed as for the student; null when the student does not share their profile. Looking does not mark anything as seen for the student, so `isNew` means new to the student."
+  rewards: RewardsOverview
+  "The student's tactics rating; null when the student does not share their profile."
+  tacticsRating: Int
+}
+
+"A student's teacher. The student asks a contact (requestTeacher), the teacher accepts or declines, either side ends it. Seen from the caller: `role` is the caller's side, `other` the other person."
+type MobileTeacherLink {
+  id: ID!
+  "The caller's side: TEACHER when `other` is the student, STUDENT when `other` is the teacher."
+  role: TeacherLinkRole!
+  "The other person; null if their profile is gone or they blocked the caller."
+  other: Player
+  status: TeacherLinkStatus!
+  "The student shares levels, milestones, streak and tactics rating."
+  shareProfile: Boolean!
+  "The student shares their own preps and drill progress."
+  sharePreps: Boolean!
+  requestedAt: DateTime!
+  "When the teacher accepted or declined."
+  respondedAt: DateTime
+  endedAt: DateTime
+  "For an ENDED link: true when the caller ended it (or withdrew the request)."
+  endedByMe: Boolean
+}
+
+"A change of one of the caller's challenges, with the game as it is now."
+type MyContactGameEvent {
+  kind: ContactGamePersonEventKind!
+  "The challenge or game as it is when the event is delivered; null if it is gone."
+  game: MobileContactGame
+}
+
+"A connection to a list of items."
+type MyEndgameGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyEndgameGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [EndgameGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyEndgameGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: EndgameGame!
+}
+
+"A connection to a list of items."
+type MyMistakeExamplesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyMistakeExamplesEdge!]
+  "A flattened list of the nodes."
+  nodes: [MistakeMove!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyMistakeExamplesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: MistakeMove!
+}
+
+"A connection to a list of items."
+type MyMistakeGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyMistakeGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [MistakeGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyMistakeGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: MistakeGame!
+}
+
+"A connection to a list of items."
+type MyMobileGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyMobileGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [ChessGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyMobileGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: ChessGame!
+}
+
+"A connection to a list of items."
+type MyOpeningGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyOpeningGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [OpeningGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyOpeningGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: OpeningGame!
+}
+
+"A connection to a list of items."
+type MyOpeningLineGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyOpeningLineGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [OpeningLineGameView!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyOpeningLineGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: OpeningLineGameView!
+}
+
+"A connection to a list of items."
+type MyOpponentsConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MyOpponentsEdge!]
+  "A flattened list of the nodes."
+  nodes: [Opponent!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MyOpponentsEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: Opponent!
+}
+
+"A connection to a list of items."
+type MySharedGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MySharedGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [ChessGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type MySharedGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: ChessGame!
+}
+
+"A connection to a list of items."
+type MySolvedTacticsPuzzlesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [MySolvedTacticsPuzzlesEdge!]
+  "A flattened list of the nodes."
+  nodes: [SolvedTacticsPuzzle!]
+}
+
+"An edge in a connection."
+type MySolvedTacticsPuzzlesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: SolvedTacticsPuzzle!
+}
+
+type OfferDrawPayload {
+  mobileContactGame: MobileContactGame
+  errors: [OfferDrawError!]
+}
+
+type OpeningCardProgress {
+  color: String!
+  positionKey: String!
+  moveUci: String!
+  box: Int!
+  attempts: Int!
+  solved: Int!
+  lastAttemptAt: DateTime!
+  dueAt: DateTime!
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type OpeningCoachMessage {
+  color: String!
+  moves: String!
+  role: String!
+  text: String!
+  status: String
+  modelId: String
+  promptVersion: String
+  linesJson: String
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+type OpeningFamilyProgress {
+  "white or black."
+  color: String!
+  "The family name in English, as in the lines."
+  opening: String!
+  cards: Int!
+  "Positions in repetition box 2 or higher (due in three days or later)."
+  learned: Int!
+  "The first training of one of its positions; null before any."
+  trainingStartedAt: DateTime
+  "Games since training started that reached one of its positions."
+  gamesSince: Int!
+  "Of the most recent of those games, how many in a row kept to the repertoire."
+  followedInRow: Int!
+  isLearned: Boolean!
+  isMastered: Boolean!
+}
+
+type OpeningGame {
+  chessGameId: ID!
+  "The deepest named position of the game, e.g. \"Ruy Lopez: Morphy Defense\"."
+  openingName: String!
+  "The ECO code of that position, e.g. \"C55\"; null when unknown."
+  eco: String
+  playedDate: LocalDate
+  opponentName: String
+  result: OpeningGameResult!
+  "Plies from the start that followed the opening book."
+  theoryPlies: Int!
+  "white or black: who played the first move out of theory; null when the game never left it."
+  leftTheoryColor: String
+  "The player's mean move accuracy up to full move 12 (0-100); null without moves."
+  accuracy: Float
+  "The player's mistakes and blunders up to full move 12."
+  mistakes: Int!
+}
+
+type OpeningLineDetail {
+  index: Int!
+  name: String
+  eco: String
+  share: Float!
+  family: String
+  moves: [OpeningRepertoireMove!]!
+  "The player's moves of the line, in line order, with their repetition state and note."
+  cards: [OpeningTrainerCard!]!
+  "The analysed games that went along the line; listed via myOpeningLineGames."
+  games: Int!
+  "The latest of them."
+  current: OpeningLineGameView
+  "The one that kept to the line longest."
+  best: OpeningLineGameView
+  "The player's earliest move off the line; null without one."
+  worst: OpeningLineGameView
+  "Null without games."
+  effect: OpeningTrainingEffect
+  "The latest games (at most 50), oldest first, for the chart."
+  chart: [OpeningLineGameView!]!
+  "The next line (wrapping round) that still has new moves; null when there is none."
+  nextLine: Int
+}
+
+type OpeningLineGameView {
+  chessGameId: ID!
+  playedAt: DateTime!
+  opponentName: String
+  "win, loss, draw or ongoing, for the player."
+  outcome: String!
+  "Half-moves of the line the game kept to."
+  reached: Int!
+  "The player's moves of the line the game kept to."
+  kept: Int!
+  "student or opponent: who played the first move off the line; null when the line or the game ended."
+  leftBy: String
+  "The player's move off the line, in English SAN, when it was the player's."
+  playedSan: String
+}
+
+type OpeningPuzzle {
+  id: ID!
+  "The position before the opponent's move, the first of movesUci."
+  fen: String!
+  "The opponent's move, then the solution: the solver's moves and the opponent's replies in turn."
+  movesUci: [String!]!
+  "The requested opening the puzzle belongs to; null for one from the wider family."
+  opening: String
+  "Tried before and not solved yet."
+  tried: Boolean!
+}
+
+type OpeningRepertoireMove {
+  uci: String!
+  san: String!
+  "The card's key for a move of the player; null for the opponent's."
+  card: String
+  "For a move of the opponent: the coach's sentence on why it is played and what else is played there; null until written."
+  note: String
+}
+
+type OpeningReview {
+  "Moves due now in all."
+  due: Int!
+  "When the next move not due now is due; null when none."
+  nextDueAt: DateTime
+  "The first of them (as many as asked for)."
+  items: [OpeningReviewItem!]!
+}
+
+type OpeningReviewItem {
+  card: OpeningTrainerCard!
+  "The first line that reaches the card."
+  line: Int!
+  lineName: String
+  "The line's moves before the card's position."
+  movesBefore: [OpeningRepertoireMove!]!
+  "The player's moves of other cards in the same position (UCI): another line, not a mistake."
+  otherMoves: [String!]!
+}
+
+type OpeningSourceSummary {
+  source: MistakeGameSource!
+  "The online account this summary is about; null for a whole source."
+  account: String
+  "Analysed games of this source with a known opening."
+  games: Int!
+  "By colour and family, the most played first."
+  openings: [OpeningSummary!]!
+}
+
+type OpeningSummary {
+  "The opening's family: the name before the colon, e.g. \"Ruy Lopez\"."
+  name: String!
+  "white or black: the player's colour in these games."
+  color: String!
+  "All games of the opening."
+  games: Int!
+  "The games the numbers below count: the latest ones, at most OpeningDashboardLoader.RecentGames (50)."
+  recentGames: Int!
+  wins: Int!
+  draws: Int!
+  losses: Int!
+  "Mean opening accuracy of the games (0-100); null without moves."
+  accuracy: Float
+  "Mean number of plies the games followed the opening book."
+  theoryPlies: Float!
+  "The player's mistakes and blunders up to full move 12, the recent games together."
+  mistakes: Int!
+  "\"C50\" for one ECO code of its games, \"C50–C55\" for several; null for none."
+  ecoRange: String
+  "Of the recent games, how many the player left theory in first."
+  leftTheoryFirst: Int!
+}
+
+type OpeningTrainerCard {
+  "Polyglot hash of the position, 16 hex digits."
+  key: String!
+  fen: String!
+  moveUci: String!
+  moveSan: String!
+  "The player's own choice from their games, not the strong players' main move."
+  own: Boolean!
+  "Repetition box, 0 to 4; null while the move has not been learned."
+  box: Int
+  "When the position is due again; null while new."
+  dueAt: DateTime
+  "The coach's sentence on why the move is played; null until it is written."
+  note: String
+  "The opening family of the first line that reaches the position, in English."
+  opening: String
+}
+
+type OpeningTrainerFamily {
+  "The family name in English; null for the unnamed lines."
+  opening: String
+  "The indexes of its lines, in tree order."
+  lines: [Int!]!
+  "Lines without a new move."
+  learnedLines: Int!
+  "Moves of its lines due now."
+  due: Int!
+  "Null while no analysed game went along its lines."
+  effect: OpeningTrainingEffect
+  "The opening names of its lines, for its puzzles; the family itself when none is named."
+  puzzleOpenings: [String!]!
+  "Learned and mastered; null for the unnamed lines."
+  progress: OpeningFamilyProgress
+}
+
+type OpeningTrainerLine {
+  "The line's index, for myOpeningLine and myOpeningLineGames."
+  index: Int!
+  "The deepest named opening along the line, in English."
+  name: String
+  eco: String
+  "How often the player meets the end of the line, 0 to 1."
+  share: Float!
+  "The opening family (the name before the colon); null for an unnamed line."
+  family: String
+  "The line's moves in English SAN."
+  sans: [String!]!
+  "The player's moves of the line."
+  cards: Int!
+  "Of those, the ones no longer new."
+  learned: Int!
+  "Of those, the ones due now."
+  due: Int!
+  "The analysed games that went along the line."
+  games: Int!
+  "The player's moves of the line the latest of them kept to; null without games."
+  lastKept: Int
+}
+
+type OpeningTrainerSummary {
+  "white or black."
+  color: String!
+  builtAt: DateTime!
+  "The analysed games with this colour the lines were built from."
+  gamesCount: Int!
+  "The player's moves to learn (cards)."
+  cards: Int!
+  "Of those, the ones never learned."
+  newCards: Int!
+  "Of those, the ones due now."
+  due: Int!
+  "When the next move is due, when none is due now; null when none is learned."
+  nextDueAt: DateTime
+  "The families in the order their first line comes."
+  families: [OpeningTrainerFamily!]!
+  "Tree order: a main line, then the lines branching off it."
+  lines: [OpeningTrainerLine!]!
+}
+
+type OpeningTrainingEffect {
+  "The first training of the opening; null before any (then every game counts as before)."
+  start: DateTime
+  beforeGames: Int!
+  beforeMistakes: Int!
+  sinceGames: Int!
+  sinceMistakes: Int!
+  "The student's moves of the lines that are no longer new."
+  learned: Int!
+  "The student's moves of the lines."
+  moves: Int!
+}
+
+type OpeningTrainingStatus {
+  "white or black."
+  color: String!
+  "Opening families with positions."
+  families: Int!
+  "Of those, the ones with every position learned."
+  learnedFamilies: Int!
+  due: Int!
+  newCards: Int!
+}
+
+type Opponent {
+  personId: ID!
+  category: OpponentCategory!
+  fideId: Long
+  firstName: String!
+  lastName: String!
+  fideTitle: String
+  federation: String
+  sex: String
+  birthYear: Int
+  standardRating: Int
+  rapidRating: Int
+  blitzRating: Int
+  fideLastSyncedAt: DateTime
+  accountId: ID!
+  id: ID!
+  created: DateTime!
+  modified: DateTime!
+  createdBy: ID!
+  modifiedBy: ID!
+}
+
+"Information about pagination in a connection."
+type PageInfo {
+  "Indicates whether more edges exist following the set defined by the clients arguments."
+  hasNextPage: Boolean!
+  "Indicates whether more edges exist prior the set defined by the clients arguments."
+  hasPreviousPage: Boolean!
+  "When paginating backwards, the cursor to continue."
+  startCursor: String
+  "When paginating forwards, the cursor to continue."
+  endCursor: String
+}
+
+type PatternProgress {
+  pattern: String!
+  status: PatternStatus!
+  "Mistakes of this pattern in the recent games (`PatternProgressDashboard.recent`)."
+  recentMistakes: Int!
+  "Exercises of this pattern: positions with a better move."
+  exercises: Int!
+  "Of them, practised at least once."
+  practised: Int!
+  "Of them, solved at the first try at least once (repetition box 1 or higher)."
+  solvedFirstTry: Int!
+  "The first exercise attempt of this pattern; null before any."
+  trainingStartedAt: DateTime
+  "The games played before training started, with this pattern's mistakes in them."
+  before: GameWindow!
+  "The games played since training started; empty before any."
+  after: GameWindow!
+}
+
+type PatternProgressDashboard {
+  "The most recent analysed games (up to 20): mistakes and blunders in them."
+  recent: GameWindow!
+  "The 20 games before those; null with fewer than 40 games."
+  previous: GameWindow
+  "All analysed games, for the history."
+  allTime: GameWindow!
+  "Every pattern of the games, the most recent mistakes first."
+  patterns: [PatternProgress!]!
+}
+
+type PgnInvalidError implements Error {
+  message: String!
+  moveNumber: Int
+  san: String
+}
+
+"A person's public profile in Unterricht: what anyone who knows the handle sees. Address the person by `playerRef`, which stays the same when the handle changes."
+type Player {
+  "The person's photo, to fetch with playerPhoto. Only on the caller's own profile and their contacts'; null for anyone else and without a photo. Every new photo has a new id, so a fetched one can be kept."
+  photoId: ID
+  "The person's seven lane levels with their tier, for the emblems. Computed on request, so ask for it on a profile, not in a long list: a request that asks for it on more than 10 players is refused (PLAYER_LANES_TOO_MANY)."
+  lanes: [PlayerLane!]! @cost(weight: "10")
+  "The person's coach profile in the directory (coachProfile), when they are a listed coach; null for everyone else. Only listed coaches take teacher requests."
+  coachSlug: String @cost(weight: "10")
+  "The person's opaque reference for addContact, removeContact and later teaching calls."
+  playerRef: ID!
+  "Lower case, unique; the person is found by it."
+  handle: String!
+  "The name others see, such as \"Roman W.\"."
+  displayName: String!
+  "True when the person and the caller are contacts (an accepted request); false on the caller's own profile."
+  isContact: Boolean!
+  "Where the caller stands with the person: NONE, REQUEST_SENT, REQUEST_RECEIVED or CONTACT; NONE on the caller's own profile."
+  contactStatus: PlayerContactStatus!
+  "True when the caller blocked the person (see blockPlayer); the contact status is then NONE. Someone who blocked the caller is not found at all."
+  blockedByMe: Boolean!
+  "The picture bundled with the app that the person chose, by id (such as \"knight_brave\"); null shows the initial. An id this version of the app does not know shows the initial too. Seen by everyone; contacts see the photo (photoId) instead when there is one."
+  avatar: String
+}
+
+"One lane of a public profile: its level and the tier of its emblem."
+type PlayerLane {
+  lane: RewardLane!
+  level: Int!
+  "The emblem: the first level of the tier (1, 10, 20 ... 80, 99)."
+  tier: Int!
+}
+
+"A profile photo: a 512 px square JPEG."
+type PlayerPhotoImage {
+  photoId: ID!
+  "The JPEG, base64."
+  jpegBase64: String!
+}
+
+type PublishGameAnnotationPayload {
+  mobileGameAnnotation: MobileGameAnnotation
+  errors: [PublishGameAnnotationError!]
+}
+
+type RateLimitedError implements Error {
+  message: String!
+  retryAfterSeconds: Int!
+}
+
+type RecordAiConsentPayload {
+  aiConsentStatus: AiConsentStatus
+  errors: [RecordAiConsentError!]
+}
+
+type RecordConsentPayload {
+  consentStatus: ConsentStatus
+  errors: [RecordConsentError!]
+}
+
+type RecordEndgameDrillPayload {
+  endgameDrillProgress: EndgameDrillProgress
+  errors: [RecordEndgameDrillError!]
+}
+
+type RecordExerciseResultPayload {
+  exerciseProgress: ExerciseProgress
+  errors: [RecordExerciseResultError!]
+}
+
+type RecordGamePrepMovePayload {
+  mobileGamePrepPosition: MobileGamePrepPosition
+  errors: [RecordGamePrepMoveError!]
+}
+
+type RecordGameReviewPayload {
+  gameReview: GameReview
+  errors: [RecordGameReviewError!]
+}
+
+type RecordOpeningCardPayload {
+  openingCardProgress: OpeningCardProgress
+  errors: [RecordOpeningCardError!]
+}
+
+type RegisterMobileDevicePayload {
+  mobileDevice: MobileDevice
+  errors: [RegisterMobileDeviceError!]
+}
+
+type RemoveBotPayload {
+  mobileBot: MobileBot
+  errors: [RemoveBotError!]
+}
+
+type RemoveContactPayload {
+  player: Player
+  errors: [RemoveContactError!]
+}
+
+type RemoveGameAccountPayload {
+  gameAccount: GameAccount
+  errors: [RemoveGameAccountError!]
+}
+
+type ReportPlayerPayload {
+  mobilePlayerReport: MobilePlayerReport
+  errors: [ReportPlayerError!]
+}
+
+type RequestAiGamePrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [RequestAiGamePrepError!]
+}
+
+type RequestAiGamePrepUpdatePayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [RequestAiGamePrepUpdateError!]
+}
+
+type RequestGameAccountSyncPayload {
+  gameAccount: GameAccount
+  errors: [RequestGameAccountSyncError!]
+}
+
+type RequestGameAnalysisPayload {
+  analysisJob: AnalysisJob
+  errors: [RequestGameAnalysisError!]
+}
+
+type RequestPasswordResetPayload {
+  passwordReset: EmailAccountReceipt
+  errors: [RequestPasswordResetError!]
+}
+
+type RequestTeacherPayload {
+  mobileTeacherLink: MobileTeacherLink
+  errors: [RequestTeacherError!]
+}
+
+type RequestTrainingPlanPayload {
+  coachTrainingPlan: CoachTrainingPlan
+  errors: [RequestTrainingPlanError!]
+}
+
+type ResendVerificationEmailPayload {
+  verificationEmail: EmailAccountReceipt
+  errors: [ResendVerificationEmailError!]
+}
+
+type ResignContactGamePayload {
+  mobileContactGame: MobileContactGame
+  errors: [ResignContactGameError!]
+}
+
+type RespondChallengePayload {
+  mobileContactGame: MobileContactGame
+  errors: [RespondChallengeError!]
+}
+
+type RespondContactRequestPayload {
+  mobileContactRequest: MobileContactRequest
+  errors: [RespondContactRequestError!]
+}
+
+type RespondDrawOfferPayload {
+  mobileContactGame: MobileContactGame
+  errors: [RespondDrawOfferError!]
+}
+
+type RespondTeacherRequestPayload {
+  mobileTeacherLink: MobileTeacherLink
+  errors: [RespondTeacherRequestError!]
+}
+
+type RewardsOverview {
+  "Days in a row up to today (or yesterday) with a practised position."
+  streakDays: Int!
+  longestStreakDays: Int!
+  "Training steps over all patterns: a position moving up a repetition box, at most once per box."
+  steps: Int!
+  "The seven lanes in display order. A lane never shows a lower level than it showed before, so after a rule change `points` can be below `thisLevelAt`; Discipline is the exception and falls."
+  levels: [LaneLevel!]!
+  "Pattern badges grouped by pattern (the most steps first), then opening badges grouped by opening (only openings in training). The streak records are achievements now."
+  badges: [BadgeProgress!]!
+  "The achievement catalogue in display order, by category."
+  achievements: [AchievementView!]!
+  "The version of the reward rules these numbers were computed with."
+  rulesVersion: String!
+}
+
+type RunBaseClassificationPayload {
+  engineStageRun: EngineStageRun
+  errors: [RunBaseClassificationError!]
+}
+
+type RunBaseEvaluationPayload {
+  engineStageRun: EngineStageRun
+  errors: [RunBaseEvaluationError!]
+}
+
+type RunCoachingPayload {
+  engineStageRun: EngineStageRun
+  errors: [RunCoachingError!]
+}
+
+type RunDeepEvaluationPayload {
+  engineStageRun: EngineStageRun
+  errors: [RunDeepEvaluationError!]
+}
+
+type SaveBotPayload {
+  mobileBot: MobileBot
+  errors: [SaveBotError!]
+}
+
+type SaveGameAnnotationPayload {
+  mobileGameAnnotation: MobileGameAnnotation
+  errors: [SaveGameAnnotationError!]
+}
+
+type SaveGamePrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [SaveGamePrepError!]
+}
+
+type SaveStudentPrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [SaveStudentPrepError!]
+}
+
+type SendGameMessagePayload {
+  mobileGameMessage: MobileGameMessage
+  errors: [SendGameMessageError!]
+}
+
+type SetGameAccountAnalysisPayload {
+  gameAccount: GameAccount
+  errors: [SetGameAccountAnalysisError!]
+}
+
+type SetMyAvatarPayload {
+  player: Player
+  errors: [SetMyAvatarError!]
+}
+
+type SetMyPhotoPayload {
+  player: Player
+  errors: [SetMyPhotoError!]
+}
+
+type SetPlayerProfilePayload {
+  player: Player
+  errors: [SetPlayerProfileError!]
+}
+
+type SetTeacherLinkSharingPayload {
+  mobileTeacherLink: MobileTeacherLink
+  errors: [SetTeacherLinkSharingError!]
+}
+
+type ShareGameWithTeacherPayload {
+  chessGame: ChessGame
+  errors: [ShareGameWithTeacherError!]
+}
+
+type ShareStudentPrepPayload {
+  mobileGamePrep: MobileGamePrep
+  errors: [ShareStudentPrepError!]
+}
+
+type SignUpWithEmailPayload {
+  emailSignUp: EmailAccountReceipt
+  errors: [SignUpWithEmailError!]
+}
+
+type SolvedTacticsPuzzle {
+  puzzleId: ID!
+  "The position before the opponent's move, the first of movesUci."
+  fen: String!
+  "The opponent's move, then the solution."
+  movesUci: [String!]!
+  rating: Int!
+  themes: [String!]!
+  "Solved without a wrong move."
+  clean: Boolean!
+  solvedAt: DateTime!
+  "From the puzzle on the board to the solve; null from older app builds."
+  timeSpentMs: Int
+}
+
+type StalePlyError implements Error {
+  message: String!
+  currentPly: Int!
+}
+
+"A connection to a list of items."
+type StudentGamesConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [StudentGamesEdge!]
+  "A flattened list of the nodes."
+  nodes: [ChessGame!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type StudentGamesEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: ChessGame!
+}
+
+type SubmitCoachCommentFeedbackPayload {
+  coachCommentFeedback: CoachCommentFeedback
+  errors: [SubmitCoachCommentFeedbackError!]
+}
+
+type SubmitPuzzleAttemptPayload {
+  chessPuzzleAttempt: ChessPuzzleAttempt
+  errors: [SubmitPuzzleAttemptError!]
+}
+
+type TacticsChoice {
+  moveUci: String!
+  "Whether this is the solution's move."
+  right: Boolean!
+  "The opponent's answer to a wrong move, to show why it fails; null for the right one."
+  replyUci: String
+}
+
+type TacticsChoiceStep {
+  "Three moves in the order to show: the solution's move and two wrong ones."
+  choices: [TacticsChoice!]!
+}
+
+type TacticsPuzzle {
+  id: ID!
+  "The position before the opponent's move, the first of movesUci."
+  fen: String!
+  "The opponent's move, then the solution: the solver's moves and the opponent's replies in turn."
+  movesUci: [String!]!
+  "The puzzle's Lichess rating."
+  rating: Int!
+  "Its Lichess themes, such as fork or mateIn2."
+  themes: [String!]!
+}
+
+type TacticsPuzzleScore {
+  "Strength points the caller's first attempt at the puzzle gave; negative for a miss. Later attempts give none."
+  strengthPoints: Float!
+  "The caller's tactics rating now, after all their results."
+  tacticsRating: Int!
+  "The multiplier the solve's points got for the clean solves in a row; 1 for a miss."
+  streakFactor: Float!
+  "The caller's clean solves in a row now, over all sessions; 0 after a miss."
+  streak: Int!
+  "The caller's longest row of clean solves ever."
+  bestStreak: Int!
+}
+
+type TacticsStanding {
+  "1500 at the start, replayed from the first attempts at tactics puzzles."
+  rating: Int!
+  "Clean solves in a row now, over all sessions; 0 after a miss."
+  streak: Int!
+  "The longest row of clean solves ever."
+  bestStreak: Int!
+  "The multiplier the next clean solve gets for the streak."
+  nextStreakFactor: Float!
+  "Time on tactics puzzles over all sessions, in seconds, as the app measured it with the screen on: per puzzle the longest of its results (a miss and the solve after it are one try)."
+  timeSpentSeconds: Int!
+}
+
+type TeacherRequestTooSoonError implements Error {
+  message: String!
+  allowedAt: DateTime!
+}
+
+type TechnicalError implements Error {
+  message: String!
+}
+
+type TrackMobileEventsPayload {
+  eventBatch: MobileEventBatch
+  errors: [TrackMobileEventsError!]
+}
+
+type UnblockPlayerPayload {
+  player: Player
+  errors: [UnblockPlayerError!]
+}
+
+type UnregisterMobileDevicePayload {
+  mobileDevice: MobileDevice
+  errors: [UnregisterMobileDeviceError!]
+}
+
+type UnshareGamePayload {
+  chessGame: ChessGame
+  errors: [UnshareGameError!]
+}
+
+type UpdateMobileGamePayload {
+  chessGame: ChessGame
+  errors: [UpdateMobileGameError!]
+}
+
+interface Error {
+  message: String!
+}
+
+union AbortContactGameError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AddContactError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AddGameAccountError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AddGameAccountFromSignInError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AnalyseGameError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ArchiveGamePrepError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AskCoachError =
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union AskOpeningCoachError =
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union BlockPlayerError = BusinessError | InputValidationError | TechnicalError
+
+union CancelChallengeError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ChallengeContactError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ClaimInviteError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union CompleteCourseLessonError = BusinessError | InputValidationError
+
+union CreateOpponentError =
+  | TechnicalError
+  | BusinessError
+  | InputValidationError
+
+union DeleteChessGameError =
+  | TechnicalError
+  | BusinessError
+  | InputValidationError
+
+union DeleteGameAnnotationError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union DeleteGamePrepError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union DeleteMyAccountError =
+  | AccountDeletionBlockedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union DeleteOpponentGamesError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union DeleteStudentPrepError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union EndTeacherLinkError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ImportMobileGameError =
+  | PgnInvalidError
+  | RateLimitedError
+  | InputValidationError
+  | BusinessError
+  | TechnicalError
+
+union ImportOpponentGamesError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union MakeContactGameMoveError =
+  | IllegalMoveError
+  | StalePlyError
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union MarkCoachItemSeenError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union MarkGameMessagesReadError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union OfferDrawError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union PublishGameAnnotationError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RecordAiConsentError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RecordConsentError = BusinessError | InputValidationError | TechnicalError
+
+union RecordEndgameDrillError = BusinessError | InputValidationError
+
+union RecordExerciseResultError = BusinessError | InputValidationError
+
+union RecordGamePrepMoveError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RecordGameReviewError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RecordOpeningCardError = BusinessError | InputValidationError
+
+union RegisterMobileDeviceError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RemoveBotError = BusinessError | InputValidationError | TechnicalError
+
+union RemoveContactError = BusinessError | InputValidationError | TechnicalError
+
+union RemoveGameAccountError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ReportPlayerError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestAiGamePrepError =
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestAiGamePrepUpdateError =
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestGameAccountSyncError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestGameAnalysisError =
+  | AnalysisLimitReachedError
+  | AnalysisQueueFullError
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestPasswordResetError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestTeacherError =
+  | TeacherRequestTooSoonError
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RequestTrainingPlanError =
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ResendVerificationEmailError =
+  | RateLimitedError
+  | BusinessError
+  | TechnicalError
+
+union ResignContactGameError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RespondChallengeError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RespondContactRequestError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RespondDrawOfferError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RespondTeacherRequestError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RunBaseClassificationError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RunBaseEvaluationError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RunCoachingError =
+  | AnalysisLimitReachedError
+  | AnalysisQueueFullError
+  | RateLimitedError
+  | EmailNotVerifiedError
+  | AiConsentRequiredError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union RunDeepEvaluationError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SaveBotError = BusinessError | InputValidationError | TechnicalError
+
+union SaveGameAnnotationError =
+  | PgnInvalidError
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SaveGamePrepError =
+  | BusinessError
+  | InputValidationError
+  | PgnInvalidError
+  | TechnicalError
+
+union SaveStudentPrepError =
+  | PgnInvalidError
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SendGameMessageError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SetGameAccountAnalysisError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SetMyAvatarError = BusinessError | InputValidationError | TechnicalError
+
+union SetMyPhotoError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SetPlayerProfileError =
+  | HandleTakenError
+  | HandleChangeTooSoonError
+  | HandleInvalidError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SetTeacherLinkSharingError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ShareGameWithTeacherError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union ShareStudentPrepError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SignUpWithEmailError =
+  | EmailTakenError
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SubmitCoachCommentFeedbackError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union SubmitPuzzleAttemptError =
+  | TechnicalError
+  | BusinessError
+  | InputValidationError
+
+union TrackMobileEventsError =
+  | RateLimitedError
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union UnblockPlayerError = BusinessError | InputValidationError | TechnicalError
+
+union UnregisterMobileDeviceError =
+  | BusinessError
+  | InputValidationError
+  | TechnicalError
+
+union UnshareGameError = BusinessError | InputValidationError | TechnicalError
+
+union UpdateMobileGameError =
+  | InputValidationError
+  | BusinessError
+  | TechnicalError
+
+input AbortContactGameInput {
+  gameId: ID!
+}
+
+input AddContactInput {
+  playerRef: ID!
+}
+
+input AddGameAccountInput {
+  site: GameAccountSite!
+  "The username on the site; compared and stored lower case."
+  username: String!
+}
+
+input AnalyseGameInput {
+  chessGameId: ID!
+  "Coach language, should the chain reach the coach; one of `mobileConfig.supportedCoachLanguages`."
+  language: String! = "en"
+  "Coach character, should the chain reach the coach. Null is the academy's own coach."
+  persona: String
+}
+
+input ArchiveGamePrepInput {
+  id: ID!
+  "True puts the prep away, false brings it back."
+  archived: Boolean!
+}
+
+input AskCoachInput {
+  chessGameId: ID!
+  "1-based ply the question is about: the move on the board."
+  ply: Int!
+  question: String!
+  "Coach language; null is English. Must be one of mobileConfig's coach languages."
+  language: String
+}
+
+input AskOpeningCoachInput {
+  "The repertoire's colour: the student's side."
+  color: OpeningColor!
+  "The line's moves in SAN from the start, up to and with the move the question is about (the one on the board)."
+  moves: [String!]!
+  question: String!
+  "Coach language; null is English. Must be one of mobileConfig's coach languages."
+  language: String
+}
+
+input BlockPlayerInput {
+  playerRef: ID!
+}
+
+input CancelChallengeInput {
+  gameId: ID!
+}
+
+input ChallengeContactInput {
+  "The contact to play."
+  playerRef: ID!
+  "A daily game: days for each move, 1, 3 or 7. Give this or timeControl, not both."
+  daysPerMove: Int
+  "A live game with a server clock: one of the presets. Give this or daysPerMove, not both. A live challenge expires after 60 seconds."
+  timeControl: ContactGameTimeControl
+  "The caller's colour: WHITE, BLACK, or RANDOM (drawn when the challenge is accepted)."
+  color: ContactGameColorChoice!
+}
+
+input ClaimInviteInput {
+  "The inviter's code (MobileInvite.code); case and surrounding blanks do not matter."
+  code: String!
+}
+
+input CompleteCourseLessonInput {
+  courseSlug: String!
+  lessonKey: String!
+  "The device's offset from UTC in minutes; stored with the lesson to tell its days apart."
+  utcOffsetMinutes: Int
+}
+
+input CreateOpponentInput {
+  fideId: Long
+  firstName: String!
+  lastName: String!
+  fideTitle: String
+  federation: String
+  sex: String
+  birthYear: Int
+  standardRating: Int
+  rapidRating: Int
+  blitzRating: Int
+  category: OpponentCategory
+}
+
+input DeleteChessGameInput {
+  chessGameId: ID!
+}
+
+input DeleteGameAnnotationInput {
+  linkId: ID!
+  chessGameId: ID!
+}
+
+input DeleteGamePrepInput {
+  id: ID!
+}
+
+input DeleteMyAccountInput {
+  "Must be \"DELETE\"."
+  confirmation: String!
+}
+
+input DeleteOpponentGamesInput {
+  opponentId: ID!
+}
+
+input DeleteStudentPrepInput {
+  linkId: ID!
+  id: ID!
+}
+
+input EndTeacherLinkInput {
+  linkId: ID!
+}
+
+input ImportMobileGameInput {
+  "Client-generated idempotency key: sending the same id again returns the first game. Must not start with `contact:` (web_api_errors.client_game_id_reserved)."
+  clientGameId: String!
+  pgn: String!
+  playerColor: ChessGamePlayerColor!
+  "Overrides the PGN `Result` tag."
+  result: ChessGameResult
+  "Overrides the PGN `Date` tag."
+  playedDate: LocalDate
+  eventName: String
+  "E.g. \"600+5\". Overrides the PGN `TimeControl` tag."
+  timeControl: String
+  whitePlayerName: String
+  blackPlayerName: String
+  opponentName: String
+  playerElo: Int
+  opponentElo: Int
+  "How the game was entered; `WEB`, `CHESS_COM`, `LICHESS` and `MOBILE_CONTACT` are not accepted here. `MOBILE_BOT` needs `botId`."
+  source: ChessGameSource!
+  "The caller's bot the game was played against; only with `source: MOBILE_BOT`."
+  botId: ID
+}
+
+input ImportOpponentGamesInput {
+  opponentId: ID!
+  games: [OpponentGameInput!]!
+}
+
+input MakeContactGameMoveInput {
+  gameId: ID!
+  "The move in UCI: from and to square, plus the piece for a promotion (e2e4, e7e8q, g7g8n). Castling is the king's move (e1g1, e1c1, e8g8, e8c8)."
+  uci: String!
+  "The ply the move is made on: the number of moves in the game before it (0 for White's first move), i.e. the game's `ply` as the app last saw it."
+  ply: Int!
+}
+
+input MarkCoachItemSeenInput {
+  annotationId: ID
+  prepId: ID
+}
+
+input MarkGameMessagesReadInput {
+  linkId: ID!
+  chessGameId: ID!
+}
+
+input MobileEventInput {
+  "One of the allow-listed event names; anything else is rejected."
+  name: String!
+  "Client clock; clamped to at most 7 days away from the server clock."
+  occurredAt: DateTime!
+  "Flat JSON object with event properties, at most 2 KB. No personal data."
+  props: Any
+}
+
+"Whose games: the caller's own (`site` null), or one account on a site."
+input MobileGameScopeInput {
+  site: GameAccountSite
+  "The username on `site`; compared lower case."
+  account: String
+}
+
+input OfferDrawInput {
+  gameId: ID!
+}
+
+input OpponentGameInput {
+  "The opponent's side in the game."
+  color: ChessGamePlayerColor!
+  "Movetext without headers, at most 20,000 characters."
+  moves: String!
+  "1-0, 0-1, 1/2-1/2; null or * when unknown."
+  result: String
+  playedOn: LocalDate
+  "At most 200 characters."
+  event: String
+}
+
+input PublishGameAnnotationInput {
+  linkId: ID!
+  chessGameId: ID!
+}
+
+input RecordAiConsentInput {
+  "The AI consent version the user accepted (`myAiConsent.currentVersion`)."
+  version: Int!
+  deviceId: String
+}
+
+input RecordConsentInput {
+  key: LegalDocumentKey!
+  "The document version the user was shown. It must be a published version."
+  version: Int!
+  "False withdraws (or refuses) the consent."
+  accepted: Boolean!
+  deviceId: String
+}
+
+input RecordEndgameDrillInput {
+  "The drill's key, as myEndgameDrills lists it."
+  key: String!
+  result: ExerciseResult!
+  "The device's offset from UTC in minutes; stored with the result to tell its practised days apart."
+  utcOffsetMinutes: Int
+}
+
+input RecordExerciseResultInput {
+  chessGameId: ID!
+  "The ply of the mistake the exercise is about."
+  ply: Int!
+  result: ExerciseResult!
+  "The device's offset from UTC in minutes; stored with the result to tell its practised days apart."
+  utcOffsetMinutes: Int
+}
+
+input RecordGamePrepMoveInput {
+  gamePrepId: ID!
+  "The position before the move: the first four FEN fields (a full FEN is cut to them)."
+  fen: String!
+  "The prep's move in that position, e.g. e2e4 or e7e8q."
+  moveUci: String!
+  "SOLVED_FIRST_TRY, MISSED or REVEALED."
+  result: ExerciseResult!
+  "The device's offset from UTC in minutes."
+  utcOffsetMinutes: Int
+}
+
+input RecordGameReviewInput {
+  chessGameId: ID!
+  "The device's offset from UTC in minutes; stored with the review to tell its days apart."
+  utcOffsetMinutes: Int
+}
+
+input RecordOpeningCardInput {
+  color: OpeningColor!
+  "The card's key: the polyglot hash of the position, as myOpeningTrainer lists it."
+  key: String!
+  "REVEALED for a move just learned (shown, then played back) or shown after a wrong move; SOLVED_FIRST_TRY when played from memory; MISSED for a wrong move."
+  result: ExerciseResult!
+  "The device's offset from UTC in minutes; stored with the result to tell its practised days apart."
+  utcOffsetMinutes: Int
+}
+
+input RegisterMobileDeviceInput {
+  "Client-generated installation id (not a hardware id)."
+  deviceId: String!
+  "APNs device token (hex). Null while the user has not granted push permission; a stored token is kept in that case."
+  apnsToken: String
+  environment: ApnsEnvironment!
+  appVersion: String
+  "E.g. \"de-CH\"."
+  locale: String
+}
+
+input RemoveBotInput {
+  id: ID!
+}
+
+input RemoveContactInput {
+  playerRef: ID!
+}
+
+input RemoveGameAccountInput {
+  gameAccountId: ID!
+}
+
+input ReportPlayerInput {
+  playerRef: ID!
+  reason: PlayerReportReason!
+  "What happened, up to 1000 characters; optional."
+  details: String
+  "The message being reported, when the report is about one; it must be the person's own."
+  gameMessageId: ID
+}
+
+input RequestAiGamePrepInput {
+  "1 to 120 characters; empty = the opponent's name."
+  title: String
+  "The caller's side in the game."
+  color: ChessGamePlayerColor!
+  gameDate: LocalDate
+  "One of the caller's opponents (myOpponents). Their imported games with the other colour are what the coach prepares against; with fewer than three the lines follow the caller's repertoire and theory."
+  opponentId: ID!
+  "Coach language; null is English. Must be one of mobileConfig's coach languages."
+  language: String
+}
+
+input RequestAiGamePrepUpdateInput {
+  gamePrepId: ID!
+  "Coach language; null is English. Must be one of mobileConfig's coach languages."
+  language: String
+}
+
+input RequestGameAccountSyncInput {
+  gameAccountId: ID!
+}
+
+input RequestGameAnalysisInput {
+  chessGameId: ID!
+  "Client-generated installation id (advisory, used for abuse checks)."
+  deviceId: String
+  "Coach language; one of `mobileConfig.supportedCoachLanguages`."
+  language: String! = "en"
+}
+
+input RequestPasswordResetInput {
+  email: String!
+}
+
+input RequestTeacherInput {
+  "The teacher: one of the caller's contacts."
+  playerRef: ID!
+  shareProfile: Boolean! = true
+  sharePreps: Boolean! = true
+}
+
+input RequestTrainingPlanInput {
+  source: MistakeGameSource!
+  "The player's name on the site for an account scope; null for a whole source."
+  account: String
+  "Coach language; null is English. Must be one of mobileConfig's coach languages."
+  language: String
+}
+
+input ResignContactGameInput {
+  gameId: ID!
+}
+
+input RespondChallengeInput {
+  gameId: ID!
+  "true accepts (the game starts), false declines."
+  accept: Boolean!
+}
+
+input RespondContactRequestInput {
+  requestId: ID!
+  "true accepts, false declines."
+  accept: Boolean!
+}
+
+input RespondDrawOfferInput {
+  gameId: ID!
+  "true accepts (the game is drawn), false declines."
+  accept: Boolean!
+}
+
+input RespondTeacherRequestInput {
+  linkId: ID!
+  "true accepts, false declines."
+  accept: Boolean!
+}
+
+input RunBaseClassificationInput {
+  chessGameId: ID!
+  "How many moments the deep evaluation should look at. Leave it null for the pipeline default. This is the cheap knob: re-running this stage with another value picks other moves without touching the base evaluation."
+  maxMoments: Int
+  "Further chess-ai selection options as a JSON object. `maxMoments` wins over a `max_moments` key given here."
+  optionsJson: String
+}
+
+input RunBaseEvaluationInput {
+  chessGameId: ID!
+  "chess-ai engine options as a JSON object, e.g. `{\"node_scale\": 0.5}` to trade depth for speed. Unknown keys are ignored by the engine."
+  optionsJson: String
+}
+
+input RunCoachingInput {
+  chessGameId: ID!
+  "Coach character. Null is the academy's own coach. An id the registry does not know falls back to that same default rather than failing the run."
+  persona: String
+  "Coach language; one of `mobileConfig.supportedCoachLanguages`."
+  language: String! = "en"
+  "chess-ai coaching options as a JSON object."
+  optionsJson: String
+}
+
+input RunDeepEvaluationInput {
+  chessGameId: ID!
+  "chess-ai engine options for the multi-line search, as a JSON object."
+  optionsJson: String
+}
+
+input SaveBotInput {
+  "The bot to change; null creates one."
+  id: ID
+  "1 to 60 characters, trimmed."
+  name: String!
+  "600 to 2600."
+  elo: Int!
+  "The side the user plays; null = random each game."
+  playerColor: ChessGamePlayerColor
+  "An ECO opening name or name prefix, at most 200 characters; null or empty = no opening."
+  opening: String
+  "True: the bot plays exactly the one line named `opening`; false: it chooses among all lines under that name. Ignored (false) without an opening."
+  openingLineOnly: Boolean! = false
+  "Ignored: bots belong to the person."
+  scope: MobileGameScopeInput
+}
+
+input SaveGameAnnotationInput {
+  linkId: ID!
+  chessGameId: ID!
+  "The game with the teacher's comments, variations, NAGs and arrows ([%cal], [%csl]); its main line must be the game's moves. From the game's start position, no headers."
+  pgn: String!
+}
+
+input SaveGamePrepInput {
+  "The prep to change; null creates one."
+  id: ID
+  "1 to 120 characters, trimmed."
+  title: String!
+  "The caller's side in the game."
+  color: ChessGamePlayerColor!
+  gameDate: LocalDate
+  "One of the caller's opponents (myOpponents); null = none. Its games feed opponentTree."
+  opponentId: ID
+  "At most 200 characters; empty = none."
+  opponentName: String
+  "0 to 3500."
+  opponentRating: Int
+  "At most 10,000 characters."
+  notes: String
+  "One game from the standard position with variations and comments, headers allowed and dropped; empty for no lines yet. At most 200,000 characters and 2,000 moves."
+  pgn: String
+}
+
+input SaveStudentPrepInput {
+  linkId: ID!
+  "The caller's prep for this student to change; null creates one (a draft until shared)."
+  id: ID
+  "1 to 120 characters, trimmed."
+  title: String!
+  "The student's side in the game."
+  color: ChessGamePlayerColor!
+  gameDate: LocalDate
+  "At most 200 characters; empty = none."
+  opponentName: String
+  "0 to 3500."
+  opponentRating: Int
+  "At most 10,000 characters."
+  notes: String
+  "As saveGamePrep's."
+  pgn: String
+}
+
+input SendGameMessageInput {
+  linkId: ID!
+  chessGameId: ID!
+  "Plain text, 1 to 2000 characters after trimming."
+  body: String!
+  "The move the message is about: the position after this ply; null for the whole game."
+  ply: Int
+  "Optional, for a safe retry: an id the client makes up for this message (a UUID). Sending the same id again returns the message stored the first time; no second message, no second push."
+  clientMessageId: String
+}
+
+input SetGameAccountAnalysisInput {
+  gameAccountId: ID!
+  mode: GameAccountAnalysisMode!
+  "For `RECENT`: how many of the newest games (1 to 10000)."
+  count: Int
+  "For `SINCE`: games that ended from then on."
+  since: DateTime
+}
+
+input SetMyAvatarInput {
+  "The id of a picture bundled with the app, such as \"knight_brave\"; null clears it."
+  avatar: String
+}
+
+input SetMyPhotoInput {
+  "The image (JPEG, PNG or WebP) as base64, at most 8 MB and 16 megapixels; null removes the photo."
+  imageBase64: String
+}
+
+input SetPlayerProfileInput {
+  "3 to 20 characters of a-z 0-9 _, starting with a letter; any case, stored lower case."
+  handle: String!
+  "1 to 40 characters, trimmed; null or empty keeps the current one (or the default)."
+  displayName: String
+}
+
+input SetTeacherLinkSharingInput {
+  linkId: ID!
+  shareProfile: Boolean
+  sharePreps: Boolean
+}
+
+input ShareGameWithTeacherInput {
+  linkId: ID!
+  chessGameId: ID!
+}
+
+input ShareStudentPrepInput {
+  linkId: ID!
+  id: ID!
+}
+
+input SignUpWithEmailInput {
+  email: String!
+  "8 to 128 characters."
+  password: String!
+  "`de` or `en`, the language of Keycloak's e-mails; anything else is `de`."
+  locale: String
+}
+
+input SubmitCoachCommentFeedbackInput {
+  "Id of the comment inside the analysis document."
+  commentId: ID!
+  "Null clears the caller's feedback on this comment."
+  rating: CommentRating
+}
+
+input SubmitPuzzleAttemptInput {
+  puzzleId: ID!
+  solved: Boolean!
+  timeSpentMs: Int
+  failedAttempts: Int!
+  hintUsed: Boolean!
+  "Which screen the puzzle was solved on; it decides the reward lane. CHOICE: the move picked out of three; a wrong pick is FailedAttempts 1."
+  trainer: PuzzleTrainer
+  "The device's offset from UTC in minutes; stored with the result to tell its days apart."
+  utcOffsetMinutes: Int
+  "VOICE only: the share of the solution read correctly, 0 to 1 (moves to the first wrong one over the solution's moves). 1 is solved; less scores in part. Ignored for the other trainers."
+  score: Float
+}
+
+input TrackMobileEventsInput {
+  deviceId: String!
+  sessionId: String!
+  appVersion: String
+  "At most 50 events per call."
+  events: [MobileEventInput!]!
+}
+
+input UnblockPlayerInput {
+  playerRef: ID!
+}
+
+input UnregisterMobileDeviceInput {
+  deviceId: String!
+}
+
+input UnshareGameInput {
+  linkId: ID!
+  chessGameId: ID!
+}
+
+input UpdateMobileGameInput {
+  chessGameId: ID!
+  "A new colour deletes the game's analysis, coach comments, exercises and coach chat, which were written for the other side. An analysis that was delivered stays charged. Refused while an analysis runs."
+  playerColor: ChessGamePlayerColor!
+  "`ONGOING` when the result is not known."
+  result: ChessGameResult!
+  playedDate: LocalDate
+  eventName: String
+  "E.g. \"600+5\"."
+  timeControl: String
+  whitePlayerName: String
+  blackPlayerName: String
+  whiteElo: Int
+  blackElo: Int
+}
+
+enum AccountDeletionStatus {
+  PENDING
+  COMPLETED
+  BLOCKED
+  FAILED
+}
+
+enum AchievementCategory {
+  FIRST_STEPS
+  TACTICS
+  OWN_MISTAKES
+  OPENINGS
+  ENDGAMES
+  ANALYSIS
+  GAMES
+  BOTS
+  HABIT
+  SECRET
+}
+
+enum AchievementRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum AnalysisJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum AnalysisStageState {
+  "Never run for these moves."
+  NOT_RUN
+  "Queued, waiting for a worker."
+  QUEUED
+  "A worker is on it; watch `run.progressDone` / `run.progressTotal`."
+  RUNNING
+  "Done, and its artifact still describes the current moves and inputs."
+  READY
+  "Done, but what it was computed from has moved on: the moves changed, or an earlier stage was re-run after it. The artifact is still readable; run the stage again before building on it."
+  STALE
+  "The last attempt failed; `run.failureCode` says why. Running it again is the way forward."
+  FAILED
+}
+
+enum AnalysisTargetReason {
+  LIMIT_REACHED
+  QUEUE_FULL
+  RATE_LIMITED
+  EMAIL_NOT_VERIFIED
+  AI_CONSENT_REQUIRED
+}
+
+enum AnalysisWorkflowState {
+  "Nothing has run for these moves."
+  IDLE
+  "A stage is queued or running; watch `progress`."
+  ANALYSING
+  "Nothing runs and at least one stage is stored for the current moves. `targetStage` says how far the chain was meant to go and `targetReason` why it stopped short of the coach, if it did."
+  READY
+  "The moves changed since the stored analysis was computed; analyse again."
+  STALE
+  "The last attempt of a stage failed and nothing is running; `analyseGame` again resumes there."
+  FAILED
+}
+
+enum ApnsEnvironment {
+  SANDBOX
+  PRODUCTION
+}
+
+enum ChessGameCriticalMoveClassification {
+  PLAYED_ABOVE_ELO
+  PLAYED_BELOW_ELO
+}
+
+enum ChessGamePlayerColor {
+  WHITE
+  BLACK
+}
+
+enum ChessGameResult {
+  WHITE_WINS
+  BLACK_WINS
+  DRAW
+  ONGOING
+}
+
+enum ChessGameSource {
+  WEB
+  MOBILE_BOARD
+  MOBILE_PGN
+  MOBILE_SHARE
+  MOBILE_BOT
+  MOBILE_CONTACT
+  CHESS_COM
+  LICHESS
+}
+
+enum CommentRating {
+  UP
+  DOWN
+}
+
+enum ContactGameColorChoice {
+  WHITE
+  BLACK
+  RANDOM
+}
+
+enum ContactGameDrawOfferState {
+  "No draw offer is open."
+  NONE
+  "The caller offered a draw; it stands until the other side moves, accepts or declines."
+  OFFERED_BY_ME
+  "The other side offers a draw: answer with respondDrawOffer, or just move to decline it."
+  OFFERED_TO_ME
+}
+
+enum ContactGameEndReason {
+  CHECKMATE
+  STALEMATE
+  RESIGNATION
+  TIMEOUT
+  AGREEMENT
+  REPETITION
+  FIFTY_MOVES
+  INSUFFICIENT_MATERIAL
+  ABORTED
+}
+
+enum ContactGameOutcome {
+  WIN
+  LOSS
+  DRAW
+}
+
+enum ContactGamePersonEventKind {
+  CHALLENGE_RECEIVED
+  CHALLENGE_ACCEPTED
+  CHALLENGE_DECLINED
+  CHALLENGE_CANCELLED
+  CHALLENGE_EXPIRED
+}
+
+enum ContactGameStatus {
+  CHALLENGED
+  DECLINED
+  CANCELLED
+  EXPIRED
+  ACTIVE
+  FINISHED
+  ABORTED
+}
+
+enum ContactGameTimeControl {
+  BLITZ_3_2
+  BLITZ_5_0
+  RAPID_10_0
+  RAPID_15_10
+  CLASSICAL_30_0
+  CLASSICAL_30_20
+}
+
+enum ContactRequestDirection {
+  "Someone asks the caller."
+  INCOMING
+  "The caller asked someone."
+  OUTGOING
+}
+
+enum DailyQuestKind {
+  EXERCISES
+  PATTERN_EXERCISES
+  OPENINGS
+  ENDGAME_DRILL
+  TACTICS
+  TACTICS_RATED
+  GAME_REVIEW
+  BOT_GAME
+}
+
+enum DailyQuestSize {
+  EASY
+  MEDIUM
+  STRETCH
+}
+
+enum EndgameGoal {
+  MATE
+  WIN
+  DRAW
+}
+
+enum EndgameOutcome {
+  CHECKMATE
+  CONVERTED
+  HELD
+  DRAW
+  MATED
+  LOST
+}
+
+enum EndgameValue {
+  WIN
+  DRAW
+  LOSS
+}
+
+enum EngineStage {
+  BASE_EVALUATION
+  BASE_CLASSIFICATION
+  DEEP_EVALUATION
+  COACHING
+}
+
+enum ExerciseResult {
+  SOLVED_FIRST_TRY
+  SOLVED
+  REVEALED
+  MISSED
+}
+
+enum GameAccountAnalysisMode {
+  RECENT
+  SINCE
+  ALL
+}
+
+enum GameAccountSite {
+  CHESS_COM
+  LICHESS
+}
+
+enum GamePrepAiStatus {
+  PREPARING
+  READY
+  FAILED
+}
+
+enum GamePrepSource {
+  STUDENT
+  AI
+  COACH
+  TEACHER
+}
+
+enum HandleInvalidReason {
+  TOO_SHORT
+  TOO_LONG
+  CHARACTERS
+  START
+  RESERVED
+}
+
+enum LegalDocumentKey {
+  AI_CONSENT
+  PRIVACY_POLICY
+  TERMS
+  ANALYTICS_CONSENT
+}
+
+enum LimitPolicyKind {
+  DEFAULT
+  CUSTOM
+  UNLIMITED
+}
+
+enum LimitWindow {
+  DAY
+  MONTH
+}
+
+enum MistakeGameSource {
+  ALL
+  OWN
+  CHESS_COM
+  LICHESS
+}
+
+enum OpeningColor {
+  WHITE
+  BLACK
+}
+
+enum OpeningGameResult {
+  WIN
+  DRAW
+  LOSS
+  UNFINISHED
+}
+
+enum OpponentCategory {
+  OPPONENT
+  KNOWN
+}
+
+enum PatternStatus {
+  DETECTED
+  IN_TRAINING
+  TRAINED
+  FIXED
+  RELAPSE
+}
+
+enum PlayerContactStatus {
+  NONE
+  REQUEST_SENT
+  REQUEST_RECEIVED
+  CONTACT
+}
+
+enum PlayerReportReason {
+  HARASSMENT
+  SPAM
+  INAPPROPRIATE
+  OTHER
+}
+
+enum PuzzleTrainer {
+  TACTICS
+  OPENING
+  ENDGAME
+  VOICE
+  CHOICE
+}
+
+enum RewardLane {
+  STRENGTH
+  VISION
+  KNOWLEDGE
+  PRECISION
+  WISDOM
+  BATTLE
+  DISCIPLINE
+}
+
+enum TeacherCommentsState {
+  READ
+  NEW
+}
+
+enum TeacherLinkRole {
+  TEACHER
+  STUDENT
+}
+
+enum TeacherLinkStatus {
+  REQUESTED
+  ACTIVE
+  DECLINED
+  ENDED
+}
+
+enum TeachingItemKind {
+  ANNOTATION
+  PREP
+}
+
+"The `Any` scalar type represents any valid GraphQL value."
+scalar Any @specifiedBy(url: "https://scalars.graphql.org/chillicream/any.html")
+
+"The `DateTime` scalar type represents a date and time with time zone offset information."
+scalar DateTime
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/date-time.html")
+
+"The `Decimal` scalar type represents a decimal floating-point number with high precision."
+scalar Decimal
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/decimal.html")
+
+"The `LocalDate` scalar type represents a date without time or time zone information."
+scalar LocalDate
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/local-date.html")
+
+"The `Long` scalar type represents a signed 64-bit integer."
+scalar Long
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/long.html")
+
+"The `UUID` scalar type represents a Universally Unique Identifier (UUID) as defined by RFC 9562."
+scalar UUID
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/uuid.html")
+
+"The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
+directive @cost(
+  "The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc."
+  weight: String!
+) on
+  | SCALAR
+  | OBJECT
+  | FIELD_DEFINITION
+  | ARGUMENT_DEFINITION
+  | ENUM
+  | INPUT_FIELD_DEFINITION
+
+"The purpose of the `@listSize` directive is to either inform the static analysis about the size of returned lists (if that information is statically available), or to point the analysis to where to find that information."
+directive @listSize(
+  "The `assumedSize` argument can be used to statically define the maximum length of a list returned by a field."
+  assumedSize: Int
+  "The `slicingArguments` argument can be used to define which of the field's arguments with numeric type are slicing arguments, so that their value determines the size of the list returned by that field. It may specify a list of multiple slicing arguments."
+  slicingArguments: [String!]
+  "The `slicingArgumentDefaultValue` argument can be used to define a default value for a slicing argument, which is used if the argument is not present in a query."
+  slicingArgumentDefaultValue: Int
+  "The `sizedFields` argument can be used to define that the value of the `assumedSize` argument or of a slicing argument does not affect the size of a list returned by a field itself, but that of a list returned by one of its sub-fields."
+  sizedFields: [String!]
+  "The `requireOneSlicingArgument` argument can be used to inform the static analysis that it should expect that exactly one of the defined slicing arguments is present in a query. If that is not the case (i.e., if none or multiple slicing arguments are present), the static analysis may throw an error."
+  requireOneSlicingArgument: Boolean = true
+) on FIELD_DEFINITION

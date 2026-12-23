@@ -1,0 +1,108 @@
+fragment CoachChatMessageFields on CoachChatMessage {
+  id
+  ply
+  role
+  text
+  status
+  linesJson
+  created
+}
+
+query CoachChat($chessGameId: ID!, $ply: Int!) {
+  coachChat(chessGameId: $chessGameId, ply: $ply) {
+    ...CoachChatMessageFields
+  }
+}
+
+mutation AskCoach($input: AskCoachInput!) {
+  askCoach(input: $input) {
+    coachChatMessage {
+      ...CoachChatMessageFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on EmailNotVerifiedError {
+        message
+      }
+      ... on AiConsentRequiredError {
+        message
+        requiredVersion
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query MyCoachConversations($source: MistakeGameSource!, $account: String) {
+  myCoachConversations(source: $source, account: $account) {
+    chessGameId
+    ply
+    moveNumber
+    color
+    question
+    answer
+    messages
+    lastMessageAt
+    opponentName
+    playedDate
+  }
+}
+
+fragment OpeningCoachMessageFields on OpeningCoachMessage {
+  id
+  role
+  text
+  linesJson
+  created
+}
+
+query OpeningCoachChat($color: OpeningColor!, $moves: [String!]!) {
+  openingCoachChat(color: $color, moves: $moves) {
+    ...OpeningCoachMessageFields
+  }
+}
+
+mutation AskOpeningCoach($input: AskOpeningCoachInput!) {
+  askOpeningCoach(input: $input) {
+    openingCoachMessage {
+      ...OpeningCoachMessageFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on EmailNotVerifiedError {
+        message
+      }
+      ... on AiConsentRequiredError {
+        message
+        requiredVersion
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}

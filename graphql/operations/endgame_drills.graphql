@@ -1,0 +1,71 @@
+query MyEndgameDrills {
+  myEndgameDrills {
+    holdMoves
+    topics {
+      topic
+      puzzleTheme
+      due
+      drills {
+        key
+        fen
+        goal
+        box
+        attempts
+        solved
+        dueAt
+        isDue
+      }
+    }
+  }
+}
+
+query EndgameMove(
+  $fen: String!
+  $moveUci: String!
+  $goal: EndgameGoal!
+  $movesPlayed: Int!
+) {
+  endgameMove(
+    fen: $fen
+    moveUci: $moveUci
+    goal: $goal
+    movesPlayed: $movesPlayed
+  ) {
+    kept
+    bestMoves
+    replyUci
+    fen
+    outcome
+    success
+  }
+}
+
+mutation RecordEndgameDrill($input: RecordEndgameDrillInput!) {
+  recordEndgameDrill(input: $input) {
+    endgameDrillProgress {
+      id
+      drillKey
+      box
+      dueAt
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+    }
+  }
+}
+
+query MyEndgamePuzzles($topic: String!, $first: Int!) {
+  myEndgamePuzzles(topic: $topic, first: $first) {
+    id
+    fen
+    movesUci
+    tried
+  }
+}

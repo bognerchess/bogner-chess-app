@@ -1,0 +1,47 @@
+# E-mail accounts without a browser. SignUpWithEmail and RequestPasswordReset
+# go out without a token (core/api/api_links.dart, TokenLink).
+
+mutation SignUpWithEmail($input: SignUpWithEmailInput!) {
+  signUpWithEmail(input: $input) {
+    emailSignUp {
+      accepted
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        retryAfterSeconds
+      }
+      ... on InputValidationError {
+        propertyName
+      }
+    }
+  }
+}
+
+mutation RequestPasswordReset($input: RequestPasswordResetInput!) {
+  requestPasswordReset(input: $input) {
+    passwordReset {
+      accepted
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        retryAfterSeconds
+      }
+    }
+  }
+}
+
+mutation ResendVerificationEmail {
+  resendVerificationEmail {
+    verificationEmail {
+      accepted
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        retryAfterSeconds
+      }
+    }
+  }
+}

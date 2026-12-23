@@ -1,0 +1,301 @@
+fragment GamePrepFields on MobileGamePrep {
+  id
+  title
+  color
+  gameDate
+  opponentId
+  opponentName
+  opponentRating
+  source
+  author {
+    ...PlayerFields
+  }
+  sharedAt
+  seenAt
+  aiStatus
+  notes
+  pgn
+  nodes
+  version
+  archivedAt
+  createdAt
+  updatedAt
+}
+
+fragment GamePrepPositionFields on MobileGamePrepPosition {
+  fen
+  moveUci
+  attempts
+  misses
+  streak
+  known
+  lastResult
+  lastAttemptAt
+}
+
+fragment OpponentFields on Opponent {
+  id
+  fideId
+  firstName
+  lastName
+  fideTitle
+  federation
+  standardRating
+  rapidRating
+  blitzRating
+}
+
+fragment OpponentGamesFields on MobileOpponentGames {
+  opponentId
+  white
+  black
+  lastPlayedOn
+  added
+}
+
+query MyGamePreps($includeArchived: Boolean!) {
+  myGamePreps(includeArchived: $includeArchived) {
+    ...GamePrepFields
+  }
+}
+
+query GamePrep($id: ID!) {
+  gamePrep(id: $id) {
+    ...GamePrepFields
+    progress {
+      ...GamePrepPositionFields
+    }
+  }
+}
+
+mutation SaveGamePrep($input: SaveGamePrepInput!) {
+  saveGamePrep(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on PgnInvalidError {
+        message
+        moveNumber
+        san
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation ArchiveGamePrep($input: ArchiveGamePrepInput!) {
+  archiveGamePrep(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation DeleteGamePrep($input: DeleteGamePrepInput!) {
+  deleteGamePrep(input: $input) {
+    mobileGamePrep {
+      id
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RecordGamePrepMove($input: RecordGamePrepMoveInput!) {
+  recordGamePrepMove(input: $input) {
+    mobileGamePrepPosition {
+      ...GamePrepPositionFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query MyOpponents($after: String) {
+  myOpponents(category: OPPONENT, first: 50, after: $after) {
+    nodes {
+      ...OpponentFields
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation CreateOpponent($input: CreateOpponentInput!) {
+  createOpponent(input: $input) {
+    opponent {
+      ...OpponentFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query MyOpponentGames($opponentId: ID!) {
+  myOpponentGames(opponentId: $opponentId) {
+    ...OpponentGamesFields
+  }
+}
+
+mutation ImportOpponentGames($input: ImportOpponentGamesInput!) {
+  importOpponentGames(input: $input) {
+    mobileOpponentGames {
+      ...OpponentGamesFields
+    }
+    errors {
+      __typename
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+query OpponentTree($opponentId: ID!, $color: ChessGamePlayerColor!) {
+  opponentTree(opponentId: $opponentId, color: $color) {
+    opponentId
+    color
+    games
+    skipped
+    positions {
+      fen
+      moves {
+        uci
+        san
+        games
+        score
+        scored
+      }
+    }
+  }
+}
+
+mutation RequestAiGamePrep($input: RequestAiGamePrepInput!) {
+  requestAiGamePrep(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on EmailNotVerifiedError {
+        message
+      }
+      ... on AiConsentRequiredError {
+        message
+        requiredVersion
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
+
+mutation RequestAiGamePrepUpdate($input: RequestAiGamePrepUpdateInput!) {
+  requestAiGamePrepUpdate(input: $input) {
+    mobileGamePrep {
+      ...GamePrepFields
+    }
+    errors {
+      __typename
+      ... on RateLimitedError {
+        message
+        retryAfterSeconds
+      }
+      ... on EmailNotVerifiedError {
+        message
+      }
+      ... on AiConsentRequiredError {
+        message
+        requiredVersion
+      }
+      ... on BusinessError {
+        message
+      }
+      ... on InputValidationError {
+        message
+        propertyName
+      }
+      ... on TechnicalError {
+        message
+      }
+    }
+  }
+}
