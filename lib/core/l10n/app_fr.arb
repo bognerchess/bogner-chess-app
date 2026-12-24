@@ -406,6 +406,7 @@
   "libraryStatusWaiting": "En attente d’envoi",
   "libraryStatusUploadFailed": "Échec de l’envoi",
   "libraryStatusAnalysing": "Analyse en cours…",
+  "libraryCoachComments": "Avec commentaires du coach",
   "libraryStatusReady": "Analyse prête",
   "libraryStatusFailed": "Échec de l’analyse",
   "libraryStatusNotAnalysed": "Non analysée",

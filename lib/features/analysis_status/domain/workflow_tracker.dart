@@ -852,7 +852,7 @@ class WorkflowTracker {
       );
       return;
     }
-    final written = await _db.analysisCacheDao.putEngine(
+    await _db.analysisCacheDao.putEngine(
       owner,
       gameId,
       schemaVersion: parsed.document.schemaVersion,
@@ -861,9 +861,6 @@ class WorkflowTracker {
       stage: stage.wire ?? '',
       stageRunIds: jsonEncode(_wireIds(runIds)),
     );
-    if (written) {
-      await _games.applyAnalysis(owner, gameId, hasAnalysis: true);
-    }
   }
 
   /// The run ids by wire stage name, which is what the column holds. A stage

@@ -22,9 +22,8 @@ enum LibraryStatus {
   analysing,
 
   /// There is something to read — evals, key moments, variations — but the
-  /// coach has not written yet. The badge says the same as [analysisReady]:
-  /// the user is not shown the difference. Kept apart because the tracker and
-  /// the game screen are.
+  /// coach has not written yet. The badge says the same as [analysisReady];
+  /// the row's coach icon ([LibraryRow.hasCoachComments]) tells them apart.
   engineReady,
 
   analysisReady,
@@ -62,6 +61,18 @@ LibraryStatus statusOfGame({
   }
   return LibraryStatus.notAnalysed;
 }
+
+/// Whether the coach's comments on a game can be read now. The server's
+/// [hasAnalysis] stands for the coach's document; the pipeline knows sooner
+/// that it is ready, and that it was written about moves changed since.
+bool coachCommented({
+  required bool hasAnalysis,
+  GameWorkflowSummary? workflow,
+}) => switch (workflow?.stateOf(AnalysisStage.coaching)) {
+  AnalysisStageState.ready => true,
+  AnalysisStageState.stale => false,
+  _ => hasAnalysis,
+};
 
 LibraryStatus statusOfDraft(DraftState state) => switch (state) {
   DraftState.editing => LibraryStatus.draft,
@@ -169,6 +180,9 @@ sealed class LibraryRow {
   /// before, and for anything that is not a game on the server.
   GameAccuracy? get accuracy => null;
 
+  /// The coach has written about the game.
+  bool get hasCoachComments => false;
+
   /// Played against a bot in the app.
   bool get isBot => false;
 }
@@ -197,6 +211,12 @@ final class LibraryGameRow extends LibraryRow {
     hasAnalysis: game.hasAnalysis,
     workflow: workflow ?? game.workflow,
     engineReviewed: game.engineReview != null,
+  );
+
+  @override
+  bool get hasCoachComments => coachCommented(
+    hasAnalysis: game.hasAnalysis,
+    workflow: workflow ?? game.workflow,
   );
 
   @override

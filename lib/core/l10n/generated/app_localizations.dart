@@ -2540,6 +2540,12 @@ abstract class AppLocalizations {
   /// **'Analysing…'**
   String get libraryStatusAnalysing;
 
+  /// Read aloud for the icon on a game in the list whose key moments the AI coach has commented.
+  ///
+  /// In en, this message translates to:
+  /// **'With coach comments'**
+  String get libraryCoachComments;
+
   /// Badge of a game with a finished analysis.
   ///
   /// In en, this message translates to:

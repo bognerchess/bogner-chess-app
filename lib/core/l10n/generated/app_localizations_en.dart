@@ -1580,6 +1580,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryStatusAnalysing => 'Analysing…';
 
   @override
+  String get libraryCoachComments => 'With coach comments';
+
+  @override
   String get libraryStatusReady => 'Analysis ready';
 
   @override

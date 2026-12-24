@@ -1595,6 +1595,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryStatusAnalysing => 'Wird analysiert…';
 
   @override
+  String get libraryCoachComments => 'Mit Kommentaren vom Coach';
+
+  @override
   String get libraryStatusReady => 'Analyse bereit';
 
   @override

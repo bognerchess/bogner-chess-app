@@ -70,11 +70,27 @@ class LibraryRowTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        players,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              players,
+                              style: theme.textTheme.titleMedium,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (row.hasCoachComments) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            Icon(
+                              CupertinoIcons.sparkles,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                              semanticLabel: l10n.libraryCoachComments,
+                            ),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -355,9 +371,8 @@ class LibraryStatusBadge extends StatelessWidget {
         scheme.primary,
       ),
       // Deliberately the same words and icon as `analysisReady`: there is
-      // something to read, and the user is not told whether the coach has
-      // written yet. The value stays, because the tracker and the game screen
-      // still tell the two apart.
+      // something to read. The coach icon of the row says whether the coach
+      // has written.
       LibraryStatus.engineReady => (
         Icons.check_circle_outline,
         l10n.libraryStatusReady,

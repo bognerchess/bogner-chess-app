@@ -2034,6 +2034,8 @@
   "@libraryStatusAnalysing": {
     "description": "Badge of a game whose analysis job is queued or running."
   },
+  "libraryCoachComments": "With coach comments",
+  "@libraryCoachComments": {"description": "Read aloud for the icon on a game in the list whose key moments the AI coach has commented."},
   "libraryStatusReady": "Analysis ready",
   "@libraryStatusReady": {
     "description": "Badge of a game with a finished analysis."

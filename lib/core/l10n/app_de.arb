@@ -406,6 +406,7 @@
   "libraryStatusWaiting": "Wartet auf Upload",
   "libraryStatusUploadFailed": "Upload fehlgeschlagen",
   "libraryStatusAnalysing": "Wird analysiert…",
+  "libraryCoachComments": "Mit Kommentaren vom Coach",
   "libraryStatusReady": "Analyse bereit",
   "libraryStatusFailed": "Analyse fehlgeschlagen",
   "libraryStatusNotAnalysed": "Nicht analysiert",

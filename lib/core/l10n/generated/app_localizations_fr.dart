@@ -1588,6 +1588,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get libraryStatusAnalysing => 'Analyse en cours…';
 
   @override
+  String get libraryCoachComments => 'Avec commentaires du coach';
+
+  @override
   String get libraryStatusReady => 'Analyse prête';
 
   @override

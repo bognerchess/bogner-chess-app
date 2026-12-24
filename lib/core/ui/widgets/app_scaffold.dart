@@ -46,9 +46,11 @@ class AppScaffold extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
+            // The dots of a capital umlaut ("Übersicht") reach above the line
+            // box; without the gap the bar, painted on top, cuts them off.
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.page + 4,
-              0,
+              AppSpacing.xs,
               AppSpacing.page,
               AppSpacing.sm,
             ),

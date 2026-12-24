@@ -109,7 +109,8 @@ class GameSummary {
   /// Both players' accuracy once the engine analysis is done; null before.
   final GameAccuracy? accuracy;
 
-  /// True once a finished analysis can be fetched.
+  /// True once the coach's document can be fetched. An analysis by the engine
+  /// alone does not set it; [engineReview] and [workflow] tell of that one.
   final bool hasAnalysis;
 
   /// Where the staged pipeline of this game stood the last time this device
